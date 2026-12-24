@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useCustomer } from "./CustomerSession";
-import { bookingError, requestSchema, brazilToday } from "@/lib/customer";
+import { bookingError, overlapsOccupiedTime, requestSchema, brazilToday } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -51,6 +51,20 @@ export function BookingForm({ services }: { services: Tables<"services">[] }) {
     }
     if (date < brazilToday()) {
       setError("Escolha uma data de hoje em diante.");
+      return;
+    }
+    if (availability.isError || availability.isPending) {
+      setError("Aguarde a consulta de disponibilidade antes de enviar o pedido.");
+      return;
+    }
+    if (
+      overlapsOccupiedTime(
+        parsed.data.start_time,
+        parsed.data.end_time,
+        availability.data ?? [],
+      )
+    ) {
+      setError("Esse horário já está ocupado. Escolha outro intervalo.");
       return;
     }
     save.mutate(parsed.data);

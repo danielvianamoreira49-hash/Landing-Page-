@@ -4,14 +4,21 @@ Este documento descreve a configuração externa necessária para que os método
 
 ## Estado do código
 
-| Método                 | Código                                       | Configuração externa                                 |
-| ---------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| E-mail e senha         | Implementado                                 | Confirmar SMTP e política de confirmação             |
-| Link mágico por e-mail | Implementado                                 | Confirmar SMTP e URLs de retorno                     |
-| Recuperação de senha   | Implementado                                 | Confirmar SMTP e URL de retorno                      |
-| Google                 | Integração iniciada via autenticação Lovable | Confirmar credenciais/provedor habilitado e callback |
-| Apple ID               | Botão e chamada OAuth preparados             | Configurar App ID / Services ID / chave no provedor  |
-| Telefone por SMS       | Fluxo OTP preparado com Supabase Auth        | Escolher/configurar provedor SMS, template e limites |
+| Método | Código | Configuração externa |
+|---|---|---|
+| E-mail e senha | Implementado | Confirmar SMTP e política de confirmação |
+| Link mágico por e-mail | Implementado para contas existentes | Confirmar SMTP e URLs de retorno |
+| Recuperação de senha | Implementada | Confirmar SMTP e URL de retorno |
+| Google | Lovable OAuth broker ou Supabase OAuth direto | Habilitar provedor e configurar credenciais/callback |
+| Apple ID | Lovable OAuth broker ou Supabase OAuth direto | Configurar Apple Services ID, chave e callback |
+| Telefone por SMS | Fluxo OTP preparado com Supabase Auth | Configurar provedor SMS, template, CAPTCHA e limites |
+
+O código suporta dois modos de OAuth social:
+
+- `VITE_AUTH_MODE=lovable` (padrão): usa `@lovable.dev/cloud-auth-js`, um broker OAuth legado para projetos Lovable. É a opção prevista enquanto o app roda na hospedagem Lovable.
+- `VITE_AUTH_MODE=supabase`: usa `supabase.auth.signInWithOAuth` diretamente. Para hospedar fora do Lovable, habilite Google e Apple no provedor Auth do backend Supabase e configure suas credenciais e callbacks. Não basta apenas mudar a variável.
+
+O pacote `@lovable.dev/cloud-auth-js` se descreve como um broker OAuth legado para projetos Lovable. Portanto, não conte com o modo `lovable` em uma hospedagem externa independente.
 
 Não habilite um método no site como se estivesse pronto antes de fazer um teste real no domínio de produção.
 
@@ -46,7 +53,7 @@ Referências: [Passwordless email sign-in](https://supabase.com/docs/guides/auth
 
 ## 3. Google
 
-1. No painel Lovable/Supabase, habilite o provedor Google para este projeto.
+1. Se usar `VITE_AUTH_MODE=supabase`, habilite Google nas configurações de Auth do backend. No modo Lovable, verifique se o Google OAuth broker está habilitado no painel Lovable.
 2. No Google Cloud Console, configure a tela de consentimento OAuth e crie um OAuth Client do tipo Web.
 3. Cadastre os domínios permitidos e o callback exato informado pelo painel de autenticação.
 4. Copie Client ID e Client Secret diretamente para o formulário seguro de configuração do provedor.
@@ -54,13 +61,13 @@ Referências: [Passwordless email sign-in](https://supabase.com/docs/guides/auth
 
 Não coloque Client Secret no frontend, em `VITE_*`, no GitHub ou em `.env.example`.
 
-Referência: [Supabase — Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google).
+Referência: [Supabase — Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Pacote OAuth Lovable](https://www.npmjs.com/package/@lovable.dev/cloud-auth-js).
 
 ## 4. Apple ID / Sign in with Apple
 
 É necessário acesso ao Apple Developer para cadastrar e validar o app web.
 
-1. Habilite Sign in with Apple para o App ID que será usado.
+1. No modo `VITE_AUTH_MODE=supabase`, habilite Sign in with Apple nas configurações de Auth do backend e cadastre suas credenciais. No modo Lovable, configure o provedor pelo painel Lovable, se disponível para o projeto.
 2. Crie um Services ID para a aplicação web.
 3. Configure o domínio oficial e a Return URL exatamente como o painel do backend/provedor solicitar.
 4. Crie uma chave Sign in with Apple e guarde com segurança o Key ID, Team ID e arquivo privado `.p8`.
@@ -69,7 +76,7 @@ Referência: [Supabase — Google sign-in](https://supabase.com/docs/guides/auth
 
 O botão do site não cria um aplicativo nativo para iOS. Ele oferece autenticação Apple no site responsivo, em navegadores compatíveis. O endereço de e-mail privado de retransmissão do Apple pode exigir atenção aos e-mails de confirmação.
 
-Referência: [Apple — Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-apple).
+Referência: [Apple — Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-apple) · [Pacote OAuth Lovable](https://www.npmjs.com/package/@lovable.dev/cloud-auth-js).
 
 ## 5. Telefone e SMS OTP
 

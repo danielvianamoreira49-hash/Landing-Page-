@@ -1,117 +1,126 @@
-# Configuração dos provedores de autenticação — FestDecor
+# Supabase Auth e migração independente — FestDecor
 
-Este documento descreve a configuração externa necessária para que os métodos de login do site funcionem em produção. **Nenhuma credencial está armazenada neste repositório.** Nunca cole Client Secrets, chaves privadas, tokens SMS ou a chave `service_role` em mensagens, issues, código do navegador ou arquivos versionados.
+O aplicativo agora usa diretamente o Supabase Auth. Não usa mais o broker OAuth do construtor anterior nem depende dele para executar o código.
 
-## Estado do código
+**Nenhuma credencial está armazenada neste repositório.** Nunca cole Client Secrets, chaves privadas, tokens SMS, connection strings com senha ou a chave service_role em mensagens, issues ou arquivos versionados.
 
-| Método                 | Código                                        | Configuração externa                                 |
-| ---------------------- | --------------------------------------------- | ---------------------------------------------------- |
-| E-mail e senha         | Implementado                                  | Confirmar SMTP e política de confirmação             |
-| Link mágico por e-mail | Implementado para contas existentes           | Confirmar SMTP e URLs de retorno                     |
-| Recuperação de senha   | Implementada                                  | Confirmar SMTP e URL de retorno                      |
-| Google                 | Lovable OAuth broker ou Supabase OAuth direto | Habilitar provedor e configurar credenciais/callback |
-| Apple ID               | Lovable OAuth broker ou Supabase OAuth direto | Configurar Apple Services ID, chave e callback       |
-| Telefone por SMS       | Fluxo OTP preparado com Supabase Auth         | Configurar provedor SMS, template, CAPTCHA e limites |
+## 1. Variáveis de ambiente
 
-O código suporta dois modos de OAuth social:
+Configure no host e no arquivo local .env.local:
 
-- `VITE_AUTH_MODE=lovable` (padrão): usa `@lovable.dev/cloud-auth-js`, um broker OAuth legado para projetos Lovable. É a opção prevista enquanto o app roda na hospedagem Lovable.
-- `VITE_AUTH_MODE=supabase`: usa `supabase.auth.signInWithOAuth` diretamente. Para hospedar fora do Lovable, habilite Google e Apple no provedor Auth do backend Supabase e configure suas credenciais e callbacks. Não basta apenas mudar a variável.
+| Variável | Onde é usada | Sensibilidade |
+| --- | --- | --- |
+| VITE_SUPABASE_URL | Browser | Pública |
+| VITE_SUPABASE_PUBLISHABLE_KEY | Browser | Pública |
+| SUPABASE_URL | Servidor | Pública |
+| SUPABASE_PUBLISHABLE_KEY | Servidor | Pública |
+| SUPABASE_SERVICE_ROLE_KEY | Código server-only, quando necessário | **Segredo** |
+| SUPABASE_DB_URL | Drizzle/migrations | **Segredo** |
 
-O pacote `@lovable.dev/cloud-auth-js` se descreve como um broker OAuth legado para projetos Lovable. Portanto, não conte com o modo `lovable` em uma hospedagem externa independente.
+As chaves publishable podem ficar no frontend; a chave service_role e a senha da connection string nunca. Não use prefixo VITE_ para segredos.
 
-Não habilite um método no site como se estivesse pronto antes de fazer um teste real no domínio de produção.
+## 2. Migração do banco
 
-## 1. URLs de retorno
+As migrations estão em drizzle/migrations. A migração inicial cria um mecanismo de primeiro administrador; a migration seguinte exige que esse administrador exista antes de remover o bloqueio de cadastro administrativo.
 
-No painel de autenticação do backend:
+Para um banco realmente novo, siga esta ordem em uma janela de manutenção, antes de publicar o site:
 
-1. Defina **Site URL** para o domínio oficial publicado, usando HTTPS.
-2. Adicione à lista de Redirect URLs:
-   - `https://SEU-DOMINIO/auth/callback`
-   - `https://SEU-DOMINIO/reset-password`
-   - A origem de preview do Lovable, apenas enquanto estiver em teste.
-   - `http://localhost:3000/auth/callback` e `http://localhost:3000/reset-password` somente para desenvolvimento local, caso a porta escolhida seja 3000.
+1. Crie um projeto Supabase independente e guarde as credenciais no painel seguro.
+2. Aplique somente 0000_create_festdecor_schema.sql.
+3. Antes de abrir o site ao público, crie a conta inicial da responsável em /admin. A migration inicial promove somente o primeiro usuário a administrador.
+4. Confirme no banco que a conta inicial possui a role admin.
+5. Aplique 0001_customer_services_and_booking_security.sql.
+6. Aplique 0002_confirmed_booking_exclusion.sql. Se o banco não aceitar a constraint GiST, pare e corrija a causa; não pule silenciosamente a proteção de conflito.
+7. Revise políticas RLS, gatilhos, funções e extensões pelo painel/advisors.
+8. Teste com duas contas diferentes. Só depois configure o domínio público e abra o cadastro de clientes.
 
-O app usa a rota `/auth/callback` para confirmação de e-mail, magic link e retorno OAuth; recuperação de senha usa `/reset-password`. Use URLs exatas e evite curingas amplos em produção.
+**Não aplique todas as migrations de uma vez num banco vazio:** a segunda migration depende da existência do administrador inicial. Não importe registros de um backend antigo sem um dump validado e revisão de correspondência de IDs. Nenhuma conta nem pedido foi copiado por esta alteração.
 
-Para OAuth no Supabase, o provedor precisa receber exatamente o callback exibido na tela de configuração do projeto. Em projetos Supabase hospedados, normalmente o callback segue o formato `https://<project-ref>.supabase.co/auth/v1/callback`; **confirme o endereço real no painel** antes de cadastrá-lo no provedor externo. A autenticação Lovable Cloud pode intermediar o fluxo; nesse caso, use o callback mostrado pela configuração Lovable, não invente outro.
+O comando Drizzle usa SUPABASE_DB_URL. Guarde a connection string apenas no ambiente seguro de execução de migrations.
 
-Referência: [Supabase — Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
+## 3. URLs autorizadas
 
-## 2. E-mail e senha / link mágico
+Em Authentication → URL Configuration:
 
-1. Em Authentication, mantenha habilitado o provedor Email.
-2. Decida se o cadastro exigirá confirmação de e-mail. A recomendação para produção é manter confirmação ativada.
-3. Configure SMTP próprio, remetente verificado e domínio de envio.
-4. Revise os templates de confirmação, magic link e recuperação de senha em português.
-5. Teste recebimento, expiração, reenvio e links abrindo no domínio correto; revise spam e SPF/DKIM conforme o seu provedor de e-mail.
+- Site URL: domínio oficial HTTPS.
+- Redirect URLs:
+  - https://SEU-DOMINIO/auth/callback
+  - https://SEU-DOMINIO/reset-password
+  - http://localhost:3000/auth/callback e http://localhost:3000/reset-password apenas em desenvolvimento.
 
-Não use o limite de envio padrão de teste como solução permanente para clientes reais.
+Use URLs exatas, sem curingas amplos. Para Google/Apple, cadastre no provedor externo o callback exibido pelo painel Supabase, geralmente https://<project-ref>.supabase.co/auth/v1/callback; confirme o valor real na configuração do seu projeto.
+
+## 4. E-mail e senha / link mágico
+
+1. Em Authentication → Sign In / Providers, mantenha Email habilitado.
+2. Decida a política de confirmação; para produção, mantenha confirmação de e-mail.
+3. Configure SMTP próprio com remetente e domínio verificados.
+4. Revise templates de confirmação, magic link e recuperação em português.
+5. Teste envio, expiração, reenvio, spam e abertura dos callbacks no domínio correto.
+
+Não use o limite de e-mail de teste como solução permanente para clientes reais.
 
 Referências: [Passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless) · [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
-## 3. Google
+## 5. Google
 
-1. Se usar `VITE_AUTH_MODE=supabase`, habilite Google nas configurações de Auth do backend. No modo Lovable, verifique se o Google OAuth broker está habilitado no painel Lovable.
-2. No Google Cloud Console, configure a tela de consentimento OAuth e crie um OAuth Client do tipo Web.
-3. Cadastre os domínios permitidos e o callback exato informado pelo painel de autenticação.
-4. Copie Client ID e Client Secret diretamente para o formulário seguro de configuração do provedor.
-5. Teste em janela anônima, desktop e Safari/iOS; confira também o retorno para `/auth/callback`.
+1. Habilite Google em Authentication → Sign In / Providers.
+2. No Google Cloud Console, configure a tela de consentimento e crie um OAuth Client do tipo Web.
+3. Cadastre o callback exato exibido no painel Supabase.
+4. Insira Client ID e Client Secret diretamente no painel seguro do provedor, nunca no repositório.
+5. Teste em janela anônima, desktop, Safari/iOS e confirme o retorno para /auth/callback.
 
-Não coloque Client Secret no frontend, em `VITE_*`, no GitHub ou em `.env.example`.
+Referência: [Supabase — Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google).
 
-Referência: [Supabase — Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Pacote OAuth Lovable](https://www.npmjs.com/package/@lovable.dev/cloud-auth-js).
+## 6. Apple ID
 
-## 4. Apple ID / Sign in with Apple
+É necessário acesso ao Apple Developer para cadastrar e validar o login web.
 
-É necessário acesso ao Apple Developer para cadastrar e validar o app web.
+1. Habilite Apple em Authentication → Sign In / Providers.
+2. Crie um Services ID para o site.
+3. Configure o domínio oficial e Return URL conforme o painel Supabase solicitar.
+4. Crie a chave Sign in with Apple e proteja Key ID, Team ID e arquivo privado .p8.
+5. Informe as credenciais somente no painel seguro.
+6. Teste com Apple ID real em Safari/iPhone e desktop.
 
-1. No modo `VITE_AUTH_MODE=supabase`, habilite Sign in with Apple nas configurações de Auth do backend e cadastre suas credenciais. No modo Lovable, configure o provedor pelo painel Lovable, se disponível para o projeto.
-2. Crie um Services ID para a aplicação web.
-3. Configure o domínio oficial e a Return URL exatamente como o painel do backend/provedor solicitar.
-4. Crie uma chave Sign in with Apple e guarde com segurança o Key ID, Team ID e arquivo privado `.p8`.
-5. Informe Services ID, Team ID, Key ID e segredo/client secret gerado somente no formulário seguro do provedor.
-6. Teste com um Apple ID real em Safari no iPhone/iPad e também em desktop.
+O botão oferece autenticação Apple no site responsivo; não cria um aplicativo iOS nativo. O e-mail privado de retransmissão da Apple pode exigir atenção aos e-mails de confirmação.
 
-O botão do site não cria um aplicativo nativo para iOS. Ele oferece autenticação Apple no site responsivo, em navegadores compatíveis. O endereço de e-mail privado de retransmissão do Apple pode exigir atenção aos e-mails de confirmação.
+Referência: [Supabase — Apple sign-in](https://supabase.com/docs/guides/auth/social-login/auth-apple).
 
-Referência: [Apple — Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-apple) · [Pacote OAuth Lovable](https://www.npmjs.com/package/@lovable.dev/cloud-auth-js).
+## 7. Telefone / SMS OTP
 
-## 5. Telefone e SMS OTP
+O app usa signInWithOtp({ phone }) e verifyOtp({ type: "sms" }). O telefone é normalizado para E.164, mas o envio não funciona antes de configurar um provedor.
 
-O código usa Supabase Auth `signInWithOtp({ phone })` e `verifyOtp({ type: "sms" })`. O número é normalizado para E.164, mas o SMS **não funcionará** até que um provedor de envio esteja habilitado e configurado.
+1. Escolha um provedor que entregue SMS no Brasil.
+2. Configure credenciais, remetente e template no painel Auth do Supabase.
+3. Armazene os segredos somente no painel seguro.
+4. Configure CAPTCHA, limites de envio e monitoramento contra abuso.
+5. Teste código correto, inválido, expirado, reenvio, números com DDD e internacionais.
 
-1. Escolha o provedor de SMS e abra a conta empresarial correspondente.
-2. Configure no painel de autenticação os dados de conta, token, origem/remetente e template exigidos pelo provedor.
-3. Guarde os segredos no painel seguro do Supabase/Lovable — nunca no cliente web.
-4. Configure limites de envio, CAPTCHA quando disponível, orçamento de mensagens e monitoramento contra abuso.
-5. Teste envio, reenvio, código inválido, código expirado, números com DDD e números internacionais.
-
-SMS é um serviço pago por mensagem em muitos provedores; confira custo, cobertura no Brasil e regras de remetente antes de ativar.
+SMS pode gerar cobrança por mensagem. Verifique tarifas e cobertura antes de ativar.
 
 Referência: [Supabase — Phone Login](https://supabase.com/docs/guides/auth/phone-login).
 
-## 6. Segurança de contas e papéis
+## 8. Papéis e isolamento
 
-- Cadastros públicos são de clientes. Não atribua papel `admin` no navegador nem por `user_metadata`.
-- A role administrativa permanece em `public.user_roles`, com RLS e função de verificação no banco.
-- Não vincule automaticamente contas porque duas identidades têm o mesmo e-mail.
-- Não disponibilize a chave `service_role`/secret no browser.
-- Clientes só devem ler seu perfil e suas solicitações. A confirmação de orçamento é uma ação administrativa.
-- Uma solicitação enviada inicia como `pending`; ela não representa reserva confirmada nem pagamento.
-- Não remova ou relaxe as políticas RLS para "fazer a tela funcionar".
+- Cadastro público cria clientes; a role admin é definida por mecanismo de primeiro acesso no banco, nunca por user_metadata no browser.
+- A role administrativa fica em public.user_roles.
+- Clientes podem consultar somente o próprio perfil e pedidos.
+- Clientes não podem alterar produtos, serviços, bloqueios nem estados de pedidos.
+- Uma solicitação começa pending; não é reserva confirmada nem pagamento.
+- Não relaxe RLS para contornar erro de interface.
 
-## 7. Verificação antes de publicar
+## 9. Checklist de liberação
 
-- [ ] E-mail: cadastro, confirmação, login, link mágico e recuperação.
-- [ ] Google: consentimento, callback e retorno à conta.
-- [ ] Apple: login com Apple ID em Safari/iPhone e desktop.
-- [ ] SMS: envio real, verificação, reenvio e limites.
-- [ ] Cliente A não consegue consultar perfil ou solicitações do Cliente B.
-- [ ] Cliente não consegue editar catálogo, serviços, bloqueios ou estado da reserva.
-- [ ] Administrador consegue gerenciar produtos, serviços, datas e solicitações.
-- [ ] Datas bloqueadas e horários confirmados são rejeitados pelo banco, não só pela interface.
-- [ ] Testes de 360 px, 390 px, tablet e desktop.
-- [ ] Lint, testes e build passaram no GitHub Actions.
-- [ ] Versão de preview verificada antes de qualquer publicação.
+- [ ] Migrations 0000, 0001 e 0002 aplicadas e verificadas na ordem.
+- [ ] Conta da responsável tem role admin.
+- [ ] SMTP e confirmação de e-mail testados.
+- [ ] Google e Apple testados com callbacks reais.
+- [ ] SMS testado com limites e orçamento.
+- [ ] Cliente A não consegue consultar dados do Cliente B.
+- [ ] Cliente não consegue gravar no catálogo, serviços, bloqueios ou reservas.
+- [ ] Administrador consegue gerir pedidos, serviços, datas e catálogo.
+- [ ] Datas bloqueadas e horários confirmados são rejeitados pelo banco.
+- [ ] Preview verificada em celular e desktop.
+- [ ] Lint, testes e build passam no GitHub Actions.
+- [ ] Domínio só é apontado após concluir a migração e testes.

@@ -5,32 +5,96 @@ export function normalizePhone(value: string): string {
   if (clean.startsWith("+")) return clean;
   return /^(\d{10}|\d{11})$/.test(clean) ? `+55${clean}` : clean;
 }
-export const phoneSchema = z.string().transform(normalizePhone).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Informe telefone com DDD e código do país."));
+
+export const phoneSchema = z
+  .string()
+  .transform(normalizePhone)
+  .pipe(
+    z.string().regex(/^\+[1-9]\d{7,14}$/, "Informe telefone com DDD e código do país."),
+  );
+
 export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);
-export const profileSchema = z.object({ display_name: z.string().trim().max(120), phone: z.union([z.literal(""), phoneSchema]) });
-export const requestSchema = z.object({
-  service_id: z.string().uuid("Selecione um serviço ou kit."),
-  event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data."),
-  start_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o início."),
-  end_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o término."),
-  location: z.string().trim().min(1, "Informe o local.").max(300),
-  guest_count: z.coerce.number().int().min(1).max(10000),
-  contact_name: z.string().trim().min(1, "Informe seu nome.").max(120),
-  contact_email: z.string().trim().email("Informe um e-mail válido.").max(254),
-  contact_phone: phoneSchema,
-  notes: z.string().trim().max(2000),
-}).refine(v => v.end_time > v.start_time, { message: "O término deve ser após o início.", path: ["end_time"] });
+
+export const profileSchema = z.object({
+  display_name: z.string().trim().max(120),
+  phone: z.union([z.literal(""), phoneSchema]),
+});
+
+const eventDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe a data.")
+  .refine((value) => {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  }, "Informe uma data válida.");
+
+export const requestSchema = z
+  .object({
+    service_id: z.string().uuid("Selecione um serviço ou kit."),
+    event_date: eventDateSchema,
+    start_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o início."),
+    end_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o término."),
+    location: z.string().trim().min(1, "Informe o local.").max(300),
+    guest_count: z.coerce.number().int().min(1).max(10000),
+    contact_name: z.string().trim().min(1, "Informe seu nome.").max(120),
+    contact_email: z.string().trim().email("Informe um e-mail válido.").max(254),
+    contact_phone: phoneSchema,
+    notes: z.string().trim().max(2000),
+  })
+  .refine((value) => value.end_time > value.start_time, {
+    message: "O término deve ser após o início.",
+    path: ["end_time"],
+  });
+
 export function safeReturnPath(value: unknown): "/reservar" | "/minha-conta" {
   return value === "/reservar" ? "/reservar" : "/minha-conta";
 }
-export const statusLabels: Record<string, string> = { pending: "Pendente", confirmed: "Confirmada", cancelled: "Cancelada", completed: "Concluída" };
-export function authError(error: { message: string; code?: string }, provider?: string): string {
-  if (error.code === "user_already_exists" || /already registered|already exists/i.test(error.message)) return "Esta conta já existe. Entre ou recupere sua senha. Não vinculamos contas automaticamente.";
-  if (/rate|too many|429/i.test(error.message)) return "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.";
-  if (/provider|disabled|not enabled|sms|configuration/i.test(error.message)) return `${provider ?? "Este método"} precisa ser configurado pela FestDecor. Use e-mail e senha ou WhatsApp.`;
-  if (/email not confirmed/i.test(error.message)) return "Confirme seu e-mail antes de entrar. Verifique também o spam.";
-  if (/invalid.*credentials/i.test(error.message)) return "E-mail ou senha incorretos.";
-  if (/expired|otp|token/i.test(error.message)) return "Código ou link inválido ou expirado. Solicite um novo.";
+
+export const statusLabels: Record<string, string> = {
+  pending: "Pendente",
+  confirmed: "Confirmada",
+  cancelled: "Cancelada",
+  completed: "Concluída",
+};
+
+export function authError(
+  error: { message: string; code?: string | undefined },
+  provider?: string | undefined,
+): string {
+  if (
+    error.code === "user_already_exists" ||
+    /already registered|already exists/i.test(error.message)
+  ) {
+    return "Esta conta já existe. Entre ou recupere sua senha. Não vinculamos contas automaticamente.";
+  }
+  if (/rate|too many|429|over_email_send_rate_limit|over_request_rate_limit/i.test(error.message)) {
+    return "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.";
+  }
+  if (/provider|disabled|not enabled|sms|configuration/i.test(error.message)) {
+    return `${provider ?? "Este método"} precisa ser configurado pela FestDecor. Use e-mail e senha ou WhatsApp.`;
+  }
+  if (/email not confirmed/i.test(error.message)) {
+    return "Confirme seu e-mail antes de entrar. Verifique também o spam.";
+  }
+  if (/invalid.*credentials/i.test(error.message)) {
+    return "E-mail ou senha incorretos.";
+  }
+  if (/expired|otp|token/i.test(error.message)) {
+    return "Código ou link inválido ou expirado. Solicite um novo.";
+  }
   return "Não foi possível entrar. Tente novamente ou use outro método.";
 }
-export function brazilToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+
+export function brazilToday(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}

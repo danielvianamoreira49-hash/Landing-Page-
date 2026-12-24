@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: festdecor-${{ github.workflow }}-${{ github.ref }}
@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, tests and production build
+    name: Format, lint, tests and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Format source
+        run: bun run format
+
       - name: Lint
         run: bun run lint
 
@@ -39,3 +42,14 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Commit formatting on branch pushes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/festdecor-transfer'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          if ! git diff --cached --quiet; then
+            git commit -m "style: apply project formatting"
+            git push
+          fi

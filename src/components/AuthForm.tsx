@@ -20,6 +20,7 @@ export function AuthForm({
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [phoneSent, setPhoneSent] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -79,7 +80,7 @@ export function AuthForm({
         if (cooldown) return;
         const { error } = await supabase.auth.signInWithOtp({
           email: email.trim(),
-          options: { emailRedirectTo: callback },
+          options: { emailRedirectTo: callback, shouldCreateUser: false },
         });
         if (error) throw error;
         setCooldown(60);
@@ -113,12 +114,26 @@ export function AuthForm({
     }
   }
   async function social(provider: "google" | "apple") {
+    if (!acceptedTerms) {
+      setError("Aceite os Termos de uso e o Aviso de privacidade para continuar.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`,
-      });
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`;
+      const authMode = String(import.meta.env["VITE_AUTH_MODE"] ?? "lovable").toLowerCase();
+
+      if (authMode === "supabase") {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo },
+        });
+        if (error) throw error;
+        return;
+      }
+
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: redirectTo });
       if (result.error) throw result.error;
       if (!result.redirected) {
         const { data } = await supabase.auth.getUser();
@@ -132,12 +147,28 @@ export function AuthForm({
   }
   return (
     <div className="card-asymmetric mx-auto max-w-md border bg-card p-5 sm:p-7">
+      <div className="mb-3 rounded-lg bg-muted/60 p-3">
+        <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={acceptedTerms}
+            onChange={(event) => setAcceptedTerms(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+          />
+          <span>
+            Para continuar com Google ou Apple, concordo com os{" "}
+            <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Termos de uso</a>
+            {" "}e li o{" "}
+            <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Aviso de privacidade</a>.
+          </span>
+        </label>
+      </div>
       <div className="grid gap-3">
         <Button
           type="button"
           variant="outline"
           className="h-11"
-          disabled={busy}
+          disabled={busy || !acceptedTerms}
           onClick={() => void social("google")}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -164,7 +195,7 @@ export function AuthForm({
           type="button"
           variant="outline"
           className="apple-signin h-11"
-          disabled={busy}
+          disabled={busy || !acceptedTerms}
           onClick={() => void social("apple")}
         >
           Continuar com Apple
@@ -269,7 +300,7 @@ export function AuthForm({
                 No mínimo 8 caracteres. Sua conta é de cliente, não de administrador.
               </p>
             )}
-            {mode === "signup" && (
+            {(mode === "signup" || (mode === "phone" && !phoneSent)) && (
               <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                 <input
                   type="checkbox"

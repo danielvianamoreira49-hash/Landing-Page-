@@ -58,11 +58,7 @@ export function BookingForm({ services }: { services: Tables<"services">[] }) {
       return;
     }
     if (
-      overlapsOccupiedTime(
-        parsed.data.start_time,
-        parsed.data.end_time,
-        availability.data ?? [],
-      )
+      overlapsOccupiedTime(parsed.data.start_time, parsed.data.end_time, availability.data ?? [])
     ) {
       setError("Esse horário já está ocupado. Escolha outro intervalo.");
       return;

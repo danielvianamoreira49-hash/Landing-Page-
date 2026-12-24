@@ -9,9 +9,7 @@ export function normalizePhone(value: string): string {
 export const phoneSchema = z
   .string()
   .transform(normalizePhone)
-  .pipe(
-    z.string().regex(/^\+[1-9]\d{7,14}$/, "Informe telefone com DDD e código do país."),
-  );
+  .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Informe telefone com DDD e código do país."));
 
 export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);
 

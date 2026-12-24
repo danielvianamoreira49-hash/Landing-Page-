@@ -4,14 +4,14 @@ Este documento descreve a configuração externa necessária para que os método
 
 ## Estado do código
 
-| Método | Código | Configuração externa |
-|---|---|---|
-| E-mail e senha | Implementado | Confirmar SMTP e política de confirmação |
-| Link mágico por e-mail | Implementado | Confirmar SMTP e URLs de retorno |
-| Recuperação de senha | Implementado | Confirmar SMTP e URL de retorno |
-| Google | Integração iniciada via autenticação Lovable | Confirmar credenciais/provedor habilitado e callback |
-| Apple ID | Botão e chamada OAuth preparados | Configurar App ID / Services ID / chave no provedor |
-| Telefone por SMS | Fluxo OTP preparado com Supabase Auth | Escolher/configurar provedor SMS, template e limites |
+| Método                 | Código                                       | Configuração externa                                 |
+| ---------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| E-mail e senha         | Implementado                                 | Confirmar SMTP e política de confirmação             |
+| Link mágico por e-mail | Implementado                                 | Confirmar SMTP e URLs de retorno                     |
+| Recuperação de senha   | Implementado                                 | Confirmar SMTP e URL de retorno                      |
+| Google                 | Integração iniciada via autenticação Lovable | Confirmar credenciais/provedor habilitado e callback |
+| Apple ID               | Botão e chamada OAuth preparados             | Configurar App ID / Services ID / chave no provedor  |
+| Telefone por SMS       | Fluxo OTP preparado com Supabase Auth        | Escolher/configurar provedor SMS, template e limites |
 
 Não habilite um método no site como se estivesse pronto antes de fazer um teste real no domínio de produção.
 
@@ -108,4 +108,3 @@ Referência: [Supabase — Phone Login](https://supabase.com/docs/guides/auth/ph
 - [ ] Testes de 360 px, 390 px, tablet e desktop.
 - [ ] Lint, testes e build passaram no GitHub Actions.
 - [ ] Versão de preview verificada antes de qualquer publicação.
-

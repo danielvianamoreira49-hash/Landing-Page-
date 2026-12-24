@@ -14,10 +14,14 @@ type BookingRow = Tables<"booking_requests"> & {
 
 const requestStatuses = ["pending", "confirmed", "cancelled", "completed"] as const;
 const friendlyDatabaseError = (message: string) => {
-  if (/blocked|data bloqueada/i.test(message)) return "Essa data está bloqueada. Desbloqueie-a ou escolha outra data.";
-  if (/horário indisponível|no overlap|exclusion/i.test(message)) return "Esse horário já está confirmado para outro evento.";
-  if (/service unavailable|serviço indisponível/i.test(message)) return "Esse serviço não está mais disponível.";
-  if (/row-level security|permission denied|not authorized|administrador/i.test(message)) return "A ação não foi autorizada. Atualize a página e confira seu acesso.";
+  if (/blocked|data bloqueada/i.test(message))
+    return "Essa data está bloqueada. Desbloqueie-a ou escolha outra data.";
+  if (/horário indisponível|no overlap|exclusion/i.test(message))
+    return "Esse horário já está confirmado para outro evento.";
+  if (/service unavailable|serviço indisponível/i.test(message))
+    return "Esse serviço não está mais disponível.";
+  if (/row-level security|permission denied|not authorized|administrador/i.test(message))
+    return "A ação não foi autorizada. Atualize a página e confira seu acesso.";
   return "Não foi possível salvar. Confira os dados e tente novamente.";
 };
 
@@ -179,7 +183,12 @@ export function AdminAgendaPanel() {
     const name = String(form.get("name") ?? "").trim();
     const description = String(form.get("description") ?? "").trim();
     const kind = String(form.get("kind") ?? "service");
-    if (!name || name.length > 120 || description.length > 2000 || (kind !== "service" && kind !== "kit")) {
+    if (
+      !name ||
+      name.length > 120 ||
+      description.length > 2000 ||
+      (kind !== "service" && kind !== "kit")
+    ) {
       setFormError("Confira o nome, a descrição e o tipo do serviço.");
       return;
     }
@@ -193,15 +202,26 @@ export function AdminAgendaPanel() {
     const form = new FormData(event.currentTarget);
     const event_date = String(form.get("event_date") ?? "");
     const reason = String(form.get("reason") ?? "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(event_date) || event_date < brazilToday() || reason.length > 300) {
-      setFormError("Informe uma data válida a partir de hoje e uma observação de até 300 caracteres.");
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(event_date) ||
+      event_date < brazilToday() ||
+      reason.length > 300
+    ) {
+      setFormError(
+        "Informe uma data válida a partir de hoje e uma observação de até 300 caracteres.",
+      );
       return;
     }
     addBlock.mutate({ event_date, reason });
     event.currentTarget.reset();
   }
 
-  if (checking) return <p role="status" className="py-12 text-center">Verificando acesso administrativo...</p>;
+  if (checking)
+    return (
+      <p role="status" className="py-12 text-center">
+        Verificando acesso administrativo...
+      </p>
+    );
   if (!isAdmin) {
     return (
       <div className="card-asymmetric mx-auto max-w-lg border bg-card p-6 text-center">
@@ -229,11 +249,14 @@ export function AdminAgendaPanel() {
             Solicitações começam pendentes. A confirmação só acontece quando a FestDecor aprova.
           </p>
         </div>
-        <Button variant="outline" onClick={() => {
-          void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
-          void queryClient.invalidateQueries({ queryKey: ["admin-services"] });
-          void queryClient.invalidateQueries({ queryKey: ["admin-date-blocks"] });
-        }}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
+            void queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+            void queryClient.invalidateQueries({ queryKey: ["admin-date-blocks"] });
+          }}
+        >
           Atualizar painel
         </Button>
       </section>
@@ -255,13 +278,21 @@ export function AdminAgendaPanel() {
         </div>
       </section>
 
-      {formError && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">{formError}</p>}
+      {formError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm"
+        >
+          {formError}
+        </p>
+      )}
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="card-asymmetric border bg-card p-5">
           <h2 className="text-xl font-bold text-primary">Serviços e kits</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cadastre opções para os clientes solicitarem orçamento. Produtos afiliados da Shopee continuam separados.
+            Cadastre opções para os clientes solicitarem orçamento. Produtos afiliados da Shopee
+            continuam separados.
           </p>
           <form onSubmit={submitService} className="mt-5 space-y-3">
             <div>
@@ -270,36 +301,74 @@ export function AdminAgendaPanel() {
             </div>
             <div>
               <Label htmlFor="service-description">Descrição</Label>
-              <textarea id="service-description" name="description" maxLength={2000} rows={3} className="mt-2 w-full rounded-lg border bg-background p-3 text-sm" />
+              <textarea
+                id="service-description"
+                name="description"
+                maxLength={2000}
+                rows={3}
+                className="mt-2 w-full rounded-lg border bg-background p-3 text-sm"
+              />
             </div>
             <div>
               <Label htmlFor="service-kind">Tipo</Label>
-              <select id="service-kind" name="kind" className="mt-2 w-full rounded-lg border bg-background p-3 text-sm">
+              <select
+                id="service-kind"
+                name="kind"
+                className="mt-2 w-full rounded-lg border bg-background p-3 text-sm"
+              >
                 <option value="service">Decoração / serviço</option>
                 <option value="kit">Pegue e monte / kit</option>
               </select>
             </div>
-            <Button disabled={addService.isPending}>{addService.isPending ? "Salvando..." : "Adicionar serviço"}</Button>
+            <Button disabled={addService.isPending}>
+              {addService.isPending ? "Salvando..." : "Adicionar serviço"}
+            </Button>
           </form>
           <div className="mt-5 space-y-2">
-            {services.isPending ? <p role="status" className="text-sm">Carregando serviços...</p> : services.isError ? <p role="alert" className="text-sm">Não foi possível carregar os serviços.</p> : services.data?.length ? services.data.map((service) => (
-              <article key={service.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-                <div className="min-w-0">
-                  <p className="font-medium">{service.name}</p>
-                  <p className="text-xs text-muted-foreground">{service.kind === "kit" ? "Pegue e monte" : "Decoração"} · {service.active ? "Ativo" : "Pausado"}</p>
-                </div>
-                <Button size="sm" variant="outline" disabled={toggleService.isPending} onClick={() => toggleService.mutate({ id: service.id, active: !service.active })}>
-                  {service.active ? "Pausar" : "Ativar"}
-                </Button>
-              </article>
-            )) : <p className="text-sm text-muted-foreground">Nenhum serviço cadastrado.</p>}
+            {services.isPending ? (
+              <p role="status" className="text-sm">
+                Carregando serviços...
+              </p>
+            ) : services.isError ? (
+              <p role="alert" className="text-sm">
+                Não foi possível carregar os serviços.
+              </p>
+            ) : services.data?.length ? (
+              services.data.map((service) => (
+                <article
+                  key={service.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium">{service.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {service.kind === "kit" ? "Pegue e monte" : "Decoração"} ·{" "}
+                      {service.active ? "Ativo" : "Pausado"}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={toggleService.isPending}
+                    onClick={() =>
+                      toggleService.mutate({ id: service.id, active: !service.active })
+                    }
+                  >
+                    {service.active ? "Pausar" : "Ativar"}
+                  </Button>
+                </article>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">Nenhum serviço cadastrado.</p>
+            )}
           </div>
         </div>
 
         <div className="card-asymmetric border bg-card p-5">
           <h2 className="text-xl font-bold text-primary">Bloquear datas</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Datas bloqueadas não aceitam novos pedidos. O banco impede bloquear um dia com reserva já confirmada.
+            Datas bloqueadas não aceitam novos pedidos. O banco impede bloquear um dia com reserva
+            já confirmada.
           </p>
           <form onSubmit={submitBlock} className="mt-5 space-y-3">
             <div>
@@ -308,22 +377,51 @@ export function AdminAgendaPanel() {
             </div>
             <div>
               <Label htmlFor="block-reason">Motivo (opcional)</Label>
-              <Input id="block-reason" name="reason" maxLength={300} placeholder="Ex.: evento já agendado" />
+              <Input
+                id="block-reason"
+                name="reason"
+                maxLength={300}
+                placeholder="Ex.: evento já agendado"
+              />
             </div>
-            <Button disabled={addBlock.isPending}>{addBlock.isPending ? "Salvando..." : "Bloquear data"}</Button>
+            <Button disabled={addBlock.isPending}>
+              {addBlock.isPending ? "Salvando..." : "Bloquear data"}
+            </Button>
           </form>
           <div className="mt-5 space-y-2">
-            {blocks.isPending ? <p role="status" className="text-sm">Carregando calendário...</p> : blocks.isError ? <p role="alert" className="text-sm">Não foi possível carregar as datas.</p> : blocks.data?.length ? blocks.data.map((block) => (
-              <article key={block.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-                <div>
-                  <p className="font-medium">{displayDate(block.event_date)}</p>
-                  <p className="text-xs text-muted-foreground">{block.reason || "Data indisponível"}</p>
-                </div>
-                <Button size="sm" variant="outline" disabled={removeBlock.isPending} onClick={() => removeBlock.mutate(block.id)}>
-                  Desbloquear
-                </Button>
-              </article>
-            )) : <p className="text-sm text-muted-foreground">Nenhuma data futura bloqueada.</p>}
+            {blocks.isPending ? (
+              <p role="status" className="text-sm">
+                Carregando calendário...
+              </p>
+            ) : blocks.isError ? (
+              <p role="alert" className="text-sm">
+                Não foi possível carregar as datas.
+              </p>
+            ) : blocks.data?.length ? (
+              blocks.data.map((block) => (
+                <article
+                  key={block.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+                >
+                  <div>
+                    <p className="font-medium">{displayDate(block.event_date)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {block.reason || "Data indisponível"}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={removeBlock.isPending}
+                    onClick={() => removeBlock.mutate(block.id)}
+                  >
+                    Desbloquear
+                  </Button>
+                </article>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">Nenhuma data futura bloqueada.</p>
+            )}
           </div>
         </div>
       </section>
@@ -331,48 +429,90 @@ export function AdminAgendaPanel() {
       <section className="space-y-4">
         <div>
           <h2 className="text-2xl font-bold text-primary">Solicitações de orçamento</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Até 100 pedidos mais recentes, ordenados pela data do evento.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Até 100 pedidos mais recentes, ordenados pela data do evento.
+          </p>
         </div>
         {bookings.isPending ? (
           <p role="status">Carregando solicitações...</p>
         ) : bookings.isError ? (
           <div className="card-asymmetric border bg-card p-5">
-            <p role="alert">Não foi possível carregar os pedidos. Verifique as migrations e as políticas RLS.</p>
-            <Button variant="outline" className="mt-3" onClick={() => void bookings.refetch()}>Tentar novamente</Button>
+            <p role="alert">
+              Não foi possível carregar os pedidos. Verifique as migrations e as políticas RLS.
+            </p>
+            <Button variant="outline" className="mt-3" onClick={() => void bookings.refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : !bookings.data?.length ? (
-          <div className="card-asymmetric border bg-card p-6 text-sm text-muted-foreground">Ainda não há solicitações.</div>
+          <div className="card-asymmetric border bg-card p-6 text-sm text-muted-foreground">
+            Ainda não há solicitações.
+          </div>
         ) : (
           <div className="space-y-3">
             {bookings.data.map((booking) => (
               <article key={booking.id} className="card-asymmetric border bg-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-bold">{booking.services?.name ?? "Serviço FestDecor"}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{displayDate(booking.event_date)} · {booking.start_time.slice(0, 5)}–{booking.end_time.slice(0, 5)}</p>
+                    <h3 className="text-lg font-bold">
+                      {booking.services?.name ?? "Serviço FestDecor"}
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {displayDate(booking.event_date)} · {booking.start_time.slice(0, 5)}–
+                      {booking.end_time.slice(0, 5)}
+                    </p>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{statusLabels[booking.status] ?? booking.status}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
+                    {statusLabels[booking.status] ?? booking.status}
+                  </span>
                 </div>
                 <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                  <p><strong>Cliente:</strong> {booking.contact_name}</p>
-                  <p><strong>Convidados:</strong> {booking.guest_count}</p>
-                  <p className="break-all"><strong>E-mail:</strong> {booking.contact_email}</p>
-                  <p><strong>Telefone:</strong> {booking.contact_phone}</p>
-                  <p className="sm:col-span-2"><strong>Local:</strong> {booking.location}</p>
-                  {booking.notes && <p className="whitespace-pre-line sm:col-span-2"><strong>Detalhes:</strong> {booking.notes}</p>}
+                  <p>
+                    <strong>Cliente:</strong> {booking.contact_name}
+                  </p>
+                  <p>
+                    <strong>Convidados:</strong> {booking.guest_count}
+                  </p>
+                  <p className="break-all">
+                    <strong>E-mail:</strong> {booking.contact_email}
+                  </p>
+                  <p>
+                    <strong>Telefone:</strong> {booking.contact_phone}
+                  </p>
+                  <p className="sm:col-span-2">
+                    <strong>Local:</strong> {booking.location}
+                  </p>
+                  {booking.notes && (
+                    <p className="whitespace-pre-line sm:col-span-2">
+                      <strong>Detalhes:</strong> {booking.notes}
+                    </p>
+                  )}
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Label htmlFor={`status-${booking.id}`} className="text-xs">Atualizar status</Label>
+                  <Label htmlFor={`status-${booking.id}`} className="text-xs">
+                    Atualizar status
+                  </Label>
                   <select
                     id={`status-${booking.id}`}
                     value={booking.status}
                     disabled={changeStatus.isPending}
-                    onChange={(event) => changeStatus.mutate({ id: booking.id, status: event.target.value as (typeof requestStatuses)[number] })}
+                    onChange={(event) =>
+                      changeStatus.mutate({
+                        id: booking.id,
+                        status: event.target.value as (typeof requestStatuses)[number],
+                      })
+                    }
                     className="min-h-10 rounded-lg border bg-background px-3 text-sm"
                   >
-                    {requestStatuses.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
+                    {requestStatuses.map((status) => (
+                      <option key={status} value={status}>
+                        {statusLabels[status]}
+                      </option>
+                    ))}
                   </select>
-                  <span className="text-xs text-muted-foreground">Atualizado em {new Date(booking.status_changed_at).toLocaleString("pt-BR")}</span>
+                  <span className="text-xs text-muted-foreground">
+                    Atualizado em {new Date(booking.status_changed_at).toLocaleString("pt-BR")}
+                  </span>
                 </div>
               </article>
             ))}

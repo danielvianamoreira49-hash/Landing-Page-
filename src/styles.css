@@ -95,8 +95,8 @@
   --accent-foreground: oklch(0.24 0.045 352);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0.005 348);
-  --border: oklch(0.90 0.024 350);
-  --input: oklch(0.90 0.024 350);
+  --border: oklch(0.9 0.024 350);
+  --input: oklch(0.9 0.024 350);
   --ring: oklch(0.495 0.132 355);
   --brand-sage: oklch(0.755 0.048 142);
   --brand-pink: oklch(0.785 0.082 356);
@@ -123,19 +123,19 @@
   --card-foreground: oklch(0.96 0.012 348);
   --popover: oklch(0.225 0.038 340);
   --popover-foreground: oklch(0.96 0.012 348);
-  --primary: oklch(0.70 0.185 352);
+  --primary: oklch(0.7 0.185 352);
   --primary-foreground: oklch(0.16 0.035 338);
   --secondary: oklch(0.32 0.045 145);
   --secondary-foreground: oklch(0.94 0.02 142);
   --muted: oklch(0.26 0.035 340);
   --muted-foreground: oklch(0.74 0.025 348);
-  --accent: oklch(0.30 0.055 348);
+  --accent: oklch(0.3 0.055 348);
   --accent-foreground: oklch(0.96 0.012 348);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.96 0.012 348);
   --border: oklch(0.33 0.038 342);
   --input: oklch(0.33 0.038 342);
-  --ring: oklch(0.70 0.185 352);
+  --ring: oklch(0.7 0.185 352);
   --brand-sage: oklch(0.68 0.055 142);
   --brand-pink: oklch(0.72 0.11 356);
   --brand-gold: oklch(0.78 0.11 84);
@@ -169,17 +169,39 @@
     font-family: var(--font-sans);
   }
 
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-  button, input, select { min-height: 44px; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  button,
+  input,
+  select {
+    min-height: 44px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-serif);
   }
 }
 
-.apple-signin { background: #000; color: #fff; border-color: #000; }
-.dark .apple-signin { background: #fff; color: #000; border-color: #fff; }
+.apple-signin {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+.dark .apple-signin {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
 
 @utility card-asymmetric {
   border-radius: 6px 22px 6px 22px;
@@ -188,7 +210,8 @@
 @utility balloon-dot {
   border-radius: 9999px;
   position: relative;
-  box-shadow: inset -4px -6px 10px color-mix(in oklab, var(--foreground) 14%, transparent),
+  box-shadow:
+    inset -4px -6px 10px color-mix(in oklab, var(--foreground) 14%, transparent),
     inset 4px 4px 8px color-mix(in oklab, var(--card) 55%, transparent),
     0 4px 10px color-mix(in oklab, var(--foreground) 10%, transparent);
 }

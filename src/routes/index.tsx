@@ -1,7 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AccountLink } from "@/components/CustomerShell";
-import { ChevronDown, ExternalLink, Instagram, MessageCircle, Search, ShoppingBag } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Instagram,
+  MessageCircle,
+  Search,
+  ShoppingBag,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { BalloonGarland } from "@/components/BalloonGarland";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
@@ -86,8 +93,14 @@ function HomePage() {
             </div>
           </a>
 
-          <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-3 sm:gap-6">
-            <a href="#produtos" className="text-sm font-medium transition-colors hover:text-primary">
+          <nav
+            aria-label="Navegação principal"
+            className="flex flex-wrap items-center gap-3 sm:gap-6"
+          >
+            <a
+              href="#produtos"
+              className="text-sm font-medium transition-colors hover:text-primary"
+            >
               Produtos
             </a>
             <a href="#sobre" className="text-sm font-medium transition-colors hover:text-primary">
@@ -117,7 +130,12 @@ function HomePage() {
             Frio/RJ.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link to="/reservar" className="inline-flex items-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground">Pedir orçamento de festa</Link>
+            <Link
+              to="/reservar"
+              className="inline-flex items-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              Pedir orçamento de festa
+            </Link>
             <a
               href="#produtos"
               className="inline-flex items-center gap-2 rounded-full border border-primary px-7 py-3 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
@@ -151,7 +169,11 @@ function HomePage() {
           </div>
 
           {categories.length > 1 && (
-            <div className="mb-7 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+            <div
+              className="mb-7 flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filtrar por categoria"
+            >
               {categories.map((cat) => {
                 const active = selectedCategory === cat;
                 return (

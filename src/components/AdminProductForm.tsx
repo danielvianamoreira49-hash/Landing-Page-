@@ -19,7 +19,9 @@ interface AdminProductFormProps {
 export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProductFormProps) {
   const [nome, setNome] = useState(editing?.nome ?? "");
   const [categoria, setCategoria] = useState(editing?.categoria ?? "");
-  const [preco, setPreco] = useState(editing?.preco !== null && editing?.preco !== undefined ? String(editing.preco) : "");
+  const [preco, setPreco] = useState(
+    editing?.preco !== null && editing?.preco !== undefined ? String(editing.preco) : "",
+  );
   const [link, setLink] = useState(editing?.link ?? "");
   const [descricao, setDescricao] = useState(editing?.descricao ?? "");
   const [destaque, setDestaque] = useState(editing?.destaque ?? false);

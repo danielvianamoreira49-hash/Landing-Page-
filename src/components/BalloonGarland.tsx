@@ -18,16 +18,10 @@ const BALLOONS = [
 
 export function BalloonGarland() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none w-full overflow-hidden pt-1 pb-3"
-    >
+    <div aria-hidden="true" className="pointer-events-none w-full overflow-hidden pt-1 pb-3">
       <div className="mx-auto flex max-w-6xl items-start justify-center -space-x-2.5 sm:-space-x-3">
         {BALLOONS.map((b, i) => (
-          <span
-            key={i}
-            className={`balloon-dot shrink-0 ${b.size} ${b.color} ${b.offset}`}
-          />
+          <span key={i} className={`balloon-dot shrink-0 ${b.size} ${b.color} ${b.offset}`} />
         ))}
       </div>
     </div>

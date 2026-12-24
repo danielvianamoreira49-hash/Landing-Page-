@@ -1,4 +1,5 @@
 # FestDecor delivery
+
 - [ ] Safely enable customers and add protected profiles, offerings, date blocks and request rules.
 - [ ] Add customer authentication, callback/recovery, account and booking screens.
 - [ ] Extend admin management while preserving affiliate catalog and brand.

@@ -48,8 +48,7 @@ export const FAQ_ITEMS = [
   },
   {
     question: "Quem cuida da entrega, troca e devolução?",
-    answer:
-      "A Shopee e o vendedor do anúncio, seguindo todas as regras e garantias da Shopee.",
+    answer: "A Shopee e o vendedor do anúncio, seguindo todas as regras e garantias da Shopee.",
   },
   {
     question: "Pago mais por comprar pelo seu site?",
@@ -115,9 +114,7 @@ export const productFormSchema = z.object({
         .max(999999, "O preço máximo é R$ 999.999,00."),
     ])
     .transform((val) => (val === "" ? null : val)),
-  descricao: z
-    .string()
-    .max(600, "A descrição pode ter no máximo 600 caracteres."),
+  descricao: z.string().max(600, "A descrição pode ter no máximo 600 caracteres."),
   link: z
     .string()
     .trim()

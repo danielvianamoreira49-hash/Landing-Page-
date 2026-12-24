@@ -144,7 +144,10 @@ function RootComponent() {
   useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(({ data }) => {
-      if (active) { setUser(data.user); setLoading(false); }
+      if (active) {
+        setUser(data.user);
+        setLoading(false);
+      }
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
@@ -154,7 +157,10 @@ function RootComponent() {
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });
-    return () => { active = false; data.subscription.unsubscribe(); };
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [queryClient, router]);
 
   useEffect(() => {
@@ -170,9 +176,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CustomerSessionProvider value={{ user, loading }}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <Toaster richColors position="top-center" />
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <Toaster richColors position="top-center" />
       </CustomerSessionProvider>
     </QueryClientProvider>
   );

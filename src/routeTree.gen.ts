@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminAgendaRouteImport } from './routes/admin-agenda'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as MinhaContaRouteImport } from './routes/minha-conta'
 import { Route as ReservarRouteImport } from './routes/reservar'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAgendaRoute = AdminAgendaRouteImport.update({
+  id: '/admin-agenda',
+  path: '/admin-agenda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntrarRoute = EntrarRouteImport.update({
@@ -56,6 +62,7 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-agenda': typeof AdminAgendaRoute
   '/entrar': typeof EntrarRoute
   '/minha-conta': typeof MinhaContaRoute
   '/reservar': typeof ReservarRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-agenda': typeof AdminAgendaRoute
   '/entrar': typeof EntrarRoute
   '/minha-conta': typeof MinhaContaRoute
   '/reservar': typeof ReservarRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-agenda': typeof AdminAgendaRoute
   '/entrar': typeof EntrarRoute
   '/minha-conta': typeof MinhaContaRoute
   '/reservar': typeof ReservarRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-agenda'
     | '/entrar'
     | '/minha-conta'
     | '/reservar'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin-agenda'
     | '/entrar'
     | '/minha-conta'
     | '/reservar'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin-agenda'
     | '/entrar'
     | '/minha-conta'
     | '/reservar'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminAgendaRoute: typeof AdminAgendaRoute
   EntrarRoute: typeof EntrarRoute
   MinhaContaRoute: typeof MinhaContaRoute
   ReservarRoute: typeof ReservarRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-agenda': {
+      id: '/admin-agenda'
+      path: '/admin-agenda'
+      fullPath: '/admin-agenda'
+      preLoaderRoute: typeof AdminAgendaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entrar': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminAgendaRoute: AdminAgendaRoute,
   EntrarRoute: EntrarRoute,
   MinhaContaRoute: MinhaContaRoute,
   ReservarRoute: ReservarRoute,

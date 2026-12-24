@@ -45,15 +45,13 @@ describe("customer input validation", () => {
   });
 
   it("rejects impossible calendar dates", () => {
-    expect(
-      requestSchema.safeParse({ ...validRequest, event_date: "2027-02-30" }).success,
-    ).toBe(false);
+    expect(requestSchema.safeParse({ ...validRequest, event_date: "2027-02-30" }).success).toBe(
+      false,
+    );
   });
 
   it("rejects invalid clock times", () => {
-    expect(
-      requestSchema.safeParse({ ...validRequest, start_time: "25:70" }).success,
-    ).toBe(false);
+    expect(requestSchema.safeParse({ ...validRequest, start_time: "25:70" }).success).toBe(false);
   });
 
   it("requires an end time after the start time", () => {
@@ -90,7 +88,9 @@ describe("account and authentication helpers", () => {
   });
 
   it("maps rate limits to a retry message", () => {
-    expect(authError({ message: "over_request_rate_limit", code: undefined })).toContain("Muitas tentativas");
+    expect(authError({ message: "over_request_rate_limit", code: undefined })).toContain(
+      "Muitas tentativas",
+    );
   });
 
   it("keeps customer-facing booking status labels in Portuguese", () => {

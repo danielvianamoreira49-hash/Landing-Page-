@@ -26,6 +26,7 @@ bun run dev
 Comandos de qualidade:
 
 ```bash
+bun run format:check
 bun run lint
 bun run test
 bun run build

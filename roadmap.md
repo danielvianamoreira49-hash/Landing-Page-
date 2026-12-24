@@ -13,6 +13,14 @@
 - [x] Configurar o projeto para deploy Vercel/Node e adicionar variáveis-modelo sem segredos.
 - [x] CI aprovado no commit `ff23bd65e289e57f797006e3c92e11e772c7b589`: Prettier, ESLint (0 erros/8 avisos), 27 testes e build cliente/SSR/Nitro.
 
+## Bloqueio de provisionamento
+
+A criação de um novo projeto Free foi recusada porque a organização já tem dois projetos ativos no limite gratuito. Não pausei nem reutilizei os projetos ELOMOVA ou Véu Ascendente, e não alterei FoodFlow.
+
+A alternativa na organização atual é Pro. Pela tabela oficial atual, a assinatura custa US$ 25/mês e inclui US$ 10/mês em créditos de compute. Com três projetos ativos no tamanho Micro (ELOMOVA, Véu Ascendente e FestDecor), a estimativa é aproximadamente **US$ 45/mês**; pode aumentar se algum projeto usar compute maior ou houver uso adicional. O projeto FoodFlow está inativo e não foi tocado.
+
+Nenhuma atualização de plano ou cobrança foi autorizada de forma específica, então a criação do Supabase está pausada até aprovação do custo pelo responsável pelo faturamento. Consulte [Supabase pricing](https://supabase.com/pricing) e [Billing FAQ](https://supabase.com/docs/guides/platform/billing-faq).
+
 ## Pendências externas antes de produção
 
 - [ ] Escolher a organização Supabase e criar um projeto independente na região de São Paulo (`sa-east-1`); conferir custos antes da criação.

@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
     getUser: vi.fn(),
     signInWithOAuth: vi.fn(),
   },
-  lovableOAuth: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -23,9 +22,6 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: mocks.auth },
 }));
 
-vi.mock("@/integrations/lovable", () => ({
-  lovable: { auth: { signInWithOAuth: mocks.lovableOAuth } },
-}));
 
 import { AuthForm } from "@/components/AuthForm";
 
@@ -42,7 +38,6 @@ describe("customer authentication interface", () => {
     mocks.auth.verifyOtp.mockResolvedValue({ data: {}, error: null });
     mocks.auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
     mocks.auth.getUser.mockResolvedValue({ data: { user: { id: "customer-1" } } });
-    mocks.lovableOAuth.mockResolvedValue({ redirected: true, error: null });
   });
 
   afterEach(() => {
@@ -108,14 +103,13 @@ describe("customer authentication interface", () => {
     fireEvent.click(google);
 
     await waitFor(() => {
-      expect(mocks.lovableOAuth).toHaveBeenCalledWith(
-        "google",
-        expect.objectContaining({
-          redirect_uri: expect.stringContaining("/auth/callback"),
-        }),
-      );
+      expect(mocks.auth.signInWithOAuth).toHaveBeenCalledWith({
+        provider: "google",
+        options: {
+          redirectTo: expect.stringContaining("/auth/callback"),
+        },
+      });
     });
-    expect(mocks.auth.signInWithOAuth).not.toHaveBeenCalled();
   });
 
   it("sends and validates a six-digit SMS code before signing in", async () => {

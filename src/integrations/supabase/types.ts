@@ -253,9 +253,9 @@ export type Database = {
         Args: { from_date: string; to_date: string };
         Returns: {
           blocked: boolean;
-          end_time: string;
+          end_time: string | null;
           event_date: string;
-          start_time: string;
+          start_time: string | null;
         }[];
       };
       has_admin_user: { Args: Record<PropertyKey, never>; Returns: boolean };

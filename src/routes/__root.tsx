@@ -143,32 +143,46 @@ function RootComponent() {
 
   useEffect(() => {
     let active = true;
-    void supabase.auth
-      .getUser()
-      .then(({ data }) => {
+    let authSubscription: ReturnType<typeof supabase.auth.onAuthStateChange>["data"] | undefined;
+
+    void (async () => {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
         if (active) {
           setUser(data.user);
           setLoading(false);
         }
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         console.error("[FestDecor] Failed to restore customer session:", error);
         if (active) {
           setUser(null);
           setLoading(false);
         }
+      }
+    })();
+
+    try {
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (!active) return;
+        setUser(session?.user ?? null);
+        setLoading(false);
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
       });
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active) return;
-      setUser(session?.user ?? null);
-      setLoading(false);
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
+      authSubscription = data;
+    } catch (error) {
+      console.error("[FestDecor] Failed to subscribe to authentication changes:", error);
+      if (active) {
+        setUser(null);
+        setLoading(false);
+      }
+    }
+
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      authSubscription?.subscription.unsubscribe();
     };
   }, [queryClient, router]);
 

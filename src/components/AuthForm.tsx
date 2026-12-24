@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { authError, passwordSchema, phoneSchema, smsOtpSchema } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -127,23 +126,11 @@ export function AuthForm({
     setError("");
     try {
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`;
-      const authMode = String(import.meta.env["VITE_AUTH_MODE"] ?? "lovable").toLowerCase();
-
-      if (authMode === "supabase") {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo },
-        });
-        if (error) throw error;
-        return;
-      }
-
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: redirectTo });
-      if (result.error) throw result.error;
-      if (!result.redirected) {
-        const { data } = await supabase.auth.getUser();
-        if (data.user) await navigate({ to: returnTo });
-      }
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo },
+      });
+      if (error) throw error;
     } catch (err) {
       setError(authError(err as { message: string }, provider === "apple" ? "Apple" : "Google"));
     } finally {

@@ -33,6 +33,11 @@ export function AuthForm({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
+    if ((mode === "signup" || mode === "phone") && !acceptedTerms) {
+      setError("Aceite os Termos de uso e o Aviso de privacidade para continuar.");
+      setMessage("");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -152,11 +157,16 @@ export function AuthForm({
           <input
             type="checkbox"
             checked={acceptedTerms}
-            onChange={(event) => setAcceptedTerms(event.target.checked)}
+            onChange={(event) => {
+              setAcceptedTerms(event.target.checked);
+              setError("");
+            }}
+            name="accept_terms"
+            aria-label="Aceitar Termos de uso e Aviso de privacidade"
             className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
           />
           <span>
-            Para continuar com Google ou Apple, concordo com os{" "}
+            Para criar uma conta ou continuar com Google ou Apple, li e aceito os{" "}
             <a
               href="/termos"
               target="_blank"
@@ -315,37 +325,6 @@ export function AuthForm({
                 No mínimo 8 caracteres. Sua conta é de cliente, não de administrador.
               </p>
             )}
-            {(mode === "signup" || (mode === "phone" && !phoneSent)) && (
-              <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <input
-                  type="checkbox"
-                  name="accept_terms"
-                  required
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                />
-                <span>
-                  Li e aceito os{" "}
-                  <a
-                    href="/termos"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary underline"
-                  >
-                    Termos de uso
-                  </a>{" "}
-                  e o{" "}
-                  <a
-                    href="/privacidade"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-primary underline"
-                  >
-                    Aviso de privacidade
-                  </a>
-                  .
-                </span>
-              </label>
-            )}
           </div>
         )}
         {error && (
@@ -362,6 +341,7 @@ export function AuthForm({
           className="h-11 w-full"
           disabled={
             busy ||
+            ((mode === "signup" || mode === "phone") && !acceptedTerms) ||
             (cooldown > 0 &&
               (mode === "magic" ||
                 mode === "reset" ||

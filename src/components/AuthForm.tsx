@@ -192,6 +192,10 @@ export function AuthForm({
             disabled={busy}
             onClick={() => {
               setMode(key);
+              if (key !== "phone") {
+                setPhoneSent(false);
+                setOtp("");
+              }
               setMessage("");
               setError("");
             }}
@@ -264,6 +268,14 @@ export function AuthForm({
               <p className="mt-1 text-xs text-muted-foreground">
                 No mínimo 8 caracteres. Sua conta é de cliente, não de administrador.
               </p>
+            )}
+            {mode === "signup" && (
+              <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <input type="checkbox" name="accept_terms" required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+                <span>
+                  Li e aceito os <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Termos de uso</a> e o <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Aviso de privacidade</a>.
+                </span>
+              </label>
             )}
           </div>
         )}

@@ -9,7 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import type { User } from "@supabase/supabase-js";
+import type { CustomerUser } from "@/integrations/neon/types";
 import { supabase } from "@/integrations/supabase/client";
 import { CustomerSessionProvider } from "@/components/CustomerSession";
 
@@ -133,7 +133,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<CustomerUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

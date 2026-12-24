@@ -22,7 +22,6 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: mocks.auth },
 }));
 
-
 import { AuthForm } from "@/components/AuthForm";
 
 describe("customer authentication interface", () => {
@@ -53,7 +52,10 @@ describe("customer authentication interface", () => {
     expect(acceptance).not.toBeNull();
     expect(acceptance?.name).toBe("accept_terms");
     expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "Termos de uso" })).toHaveAttribute("href", "/termos");
+    expect(screen.getByRole("link", { name: "Termos de uso" })).toHaveAttribute(
+      "href",
+      "/termos",
+    );
     expect(screen.getByRole("link", { name: "Aviso de privacidade" })).toHaveAttribute(
       "href",
       "/privacidade",

@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { User } from "@supabase/supabase-js";
-export const CustomerSession = createContext<{ user: User | null; loading: boolean }>({
+import type { CustomerUser } from "@/integrations/neon/types";
+export const CustomerSession = createContext<{ user: CustomerUser | null; loading: boolean }>({
   user: null,
   loading: true,
 });
@@ -12,7 +12,7 @@ export function CustomerSessionProvider({
   value,
 }: {
   children: ReactNode;
-  value: { user: User | null; loading: boolean };
+  value: { user: CustomerUser | null; loading: boolean };
 }) {
   return <CustomerSession.Provider value={value}>{children}</CustomerSession.Provider>;
 }

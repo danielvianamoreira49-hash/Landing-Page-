@@ -41,16 +41,18 @@ O arquivo `.env.local` não deve ser versionado. A chave `service_role` ou qualq
 - `src/routes/reset-password.tsx`: redefinição de senha.
 - `src/routes/reservar.tsx`: pedido de orçamento.
 - `src/routes/minha-conta.tsx`: perfil e solicitações do cliente.
-- `src/routes/admin.tsx`: painel administrativo existente do catálogo.
+- `src/routes/admin.tsx`: painel administrativo do catálogo.
+- `src/routes/admin-agenda.tsx`: agenda, pedidos, serviços e bloqueios de datas.
+- `src/routes/privacidade.tsx` e `src/routes/termos.tsx`: páginas legais e consentimento.
 - `src/lib/customer.ts`: validação de dados, datas, telefone e autenticação.
 - `src/lib/bookings.ts`: consultas de serviços e solicitações.
 - `drizzle/migrations`: esquema base e regras de perfis, serviços, bloqueios e solicitações.
 
 ## Estado de implementação
 
-O projeto foi transferido do Lovable para este repositório de trabalho na branch `festdecor-transfer`. A cópia inclui a base visual, autenticação de clientes, formulários de orçamento e migrations propostas para o backend.
+O projeto foi transferido do Lovable para este repositório de trabalho na branch `festdecor-transfer`. A cópia inclui a base visual, autenticação de clientes, formulários de orçamento, painel de agenda/serviços, páginas legais e migrations do backend. O estado da auditoria está em [BACKEND_AUDIT.md](./BACKEND_AUDIT.md).
 
-Ainda não tratar como produção até confirmar que as migrations estão aplicadas no backend correto, que todos os provedores de autenticação estão configurados e testados, que o painel administrativo de agenda foi finalizado e que o pipeline de qualidade passa.
+Ainda não tratar como produção até confirmar que as migrations estão aplicadas no backend correto, que todos os provedores de autenticação estão configurados e testados, que o painel administrativo de agenda foi testado com dados reais e que o pipeline de qualidade passa.
 
 Veja [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md) para as etapas de Google, Apple, SMS, e-mail e URLs de callback.
 

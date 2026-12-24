@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { authError, passwordSchema, phoneSchema } from "@/lib/customer";
+import { authError, passwordSchema, phoneSchema, smsOtpSchema } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -41,7 +41,7 @@ export function AuthForm({
       if (mode === "phone") {
         const parsed = phoneSchema.parse(phone);
         if (phoneSent) {
-          if (!/^\\d{6}$/.test(otp)) {
+          if (!smsOtpSchema.safeParse(otp).success) {
             setError("Digite o código de 6 dígitos recebido por SMS.");
             return;
           }

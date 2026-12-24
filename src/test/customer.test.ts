@@ -8,6 +8,7 @@ import {
   requestSchema,
   safeReturnPath,
   statusLabels,
+  smsOtpSchema,
 } from "@/lib/customer";
 
 const validRequest = {
@@ -31,6 +32,12 @@ describe("customer input validation", () => {
 
   it("preserves international E.164 phone numbers", () => {
     expect(phoneSchema.parse("+14155552671")).toBe("+14155552671");
+  });
+
+  it("accepts only a six-digit numeric SMS code", () => {
+    expect(smsOtpSchema.safeParse("123456").success).toBe(true);
+    expect(smsOtpSchema.safeParse("12345").success).toBe(false);
+    expect(smsOtpSchema.safeParse("12a456").success).toBe(false);
   });
 
   it("rejects a phone number that cannot be normalized", () => {

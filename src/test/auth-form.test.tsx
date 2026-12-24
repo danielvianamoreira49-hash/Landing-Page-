@@ -56,7 +56,8 @@ describe("customer authentication interface", () => {
 
     const acceptance = container.querySelector<HTMLInputElement>('input[name="accept_terms"]');
     expect(acceptance).not.toBeNull();
-    expect(acceptance?.required).toBe(true);
+    expect(acceptance?.name).toBe("accept_terms");
+    expect(screen.getByRole("button", { name: "Cadastrar cliente" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Termos de uso" })).toHaveAttribute("href", "/termos");
     expect(screen.getByRole("link", { name: "Aviso de privacidade" })).toHaveAttribute(
       "href",
@@ -88,7 +89,11 @@ describe("customer authentication interface", () => {
         },
       });
     });
-    expect(await screen.findByRole("status")).toHaveTextContent("Confira seu e-mail");
+    expect(
+      await screen.findByText(
+        "Confira seu e-mail para confirmar a conta. Verifique também o spam.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("keeps social sign-in disabled until privacy consent is checked", async () => {
@@ -122,7 +127,9 @@ describe("customer authentication interface", () => {
 
     const acceptance = container.querySelector<HTMLInputElement>('input[name="accept_terms"]');
     expect(acceptance).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Enviar código SMS" })).toBeDisabled();
     fireEvent.click(acceptance!);
+    expect(screen.getByRole("button", { name: "Enviar código SMS" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Enviar código SMS" }));
 
     await waitFor(() => {

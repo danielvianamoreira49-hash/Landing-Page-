@@ -1,5 +1,9 @@
 # Auditoria do backend FestDecor
 
+> **Atualização de arquitetura (24/12/2026):** este relatório registra apenas uma auditoria histórica e somente leitura do banco que pertencia ao projeto hospedado no provedor anterior. O código da branch `festdecor-transfer` foi desacoplado desse provedor e agora usa Supabase Auth diretamente. Nenhum projeto Supabase novo foi criado por esta alteração e nenhum dado foi copiado para outro banco. Portanto, as tabelas, contagens, usuário administrador e gatilhos descritos abaixo **não devem ser considerados estado de um Supabase independente** nem prova de que um novo backend já está pronto.
+
+> O banco independente ainda precisa ser criado na organização escolhida, receber as migrations na ordem descrita em [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md), ter a conta inicial da responsável promovida a administradora e passar por testes de RLS. A base anterior não foi desligada nem alterada por esta refatoração.
+
 Auditoria read-only realizada em 24/12/2026 no banco conectado ao projeto Lovable **Festdecor Vianas**. Nenhum registro existente foi alterado.
 
 ## O que foi confirmado

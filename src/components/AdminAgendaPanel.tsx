@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { displayDate } from "@/lib/bookings";
-import { brazilToday, statusLabels } from "@/lib/customer";
+import { brazilToday, formatBrazilDateTime, statusLabels } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -32,6 +32,7 @@ export function AdminAgendaPanel() {
   const [userLabel, setUserLabel] = useState("");
   const [accessError, setAccessError] = useState("");
   const [formError, setFormError] = useState("");
+  const [editingService, setEditingService] = useState<Tables<"services"> | null>(null);
 
   const refreshAccess = useCallback(async () => {
     setChecking(true);
@@ -125,6 +126,27 @@ export function AdminAgendaPanel() {
     onError: (error) => setFormError(friendlyDatabaseError(error.message)),
   });
 
+  const updateService = useMutation({
+    mutationFn: async (input: {
+      id: string;
+      name: string;
+      description: string;
+      kind: "service" | "kit";
+    }) => {
+      const { error } = await supabase
+        .from("services")
+        .update({ name: input.name, description: input.description, kind: input.kind })
+        .eq("id", input.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin-services"] });
+      setEditingService(null);
+      setFormError("");
+    },
+    onError: (error) => setFormError(friendlyDatabaseError(error.message)),
+  });
+
   const toggleService = useMutation({
     mutationFn: async (input: { id: string; active: boolean }) => {
       const { error } = await supabase
@@ -194,6 +216,31 @@ export function AdminAgendaPanel() {
     }
     addService.mutate({ name, description, kind });
     event.currentTarget.reset();
+  }
+
+  function submitServiceEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingService) return;
+    setFormError("");
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    const description = String(form.get("description") ?? "").trim();
+    const kind = String(form.get("kind") ?? "service");
+    if (
+      !name ||
+      name.length > 120 ||
+      description.length > 2000 ||
+      (kind !== "service" && kind !== "kit")
+    ) {
+      setFormError("Confira o nome, a descrição e o tipo do serviço.");
+      return;
+    }
+    updateService.mutate({
+      id: editingService.id,
+      name,
+      description,
+      kind,
+    });
   }
 
   function submitBlock(event: FormEvent<HTMLFormElement>) {
@@ -335,27 +382,93 @@ export function AdminAgendaPanel() {
               </p>
             ) : services.data?.length ? (
               services.data.map((service) => (
-                <article
-                  key={service.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium">{service.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {service.kind === "kit" ? "Pegue e monte" : "Decoração"} ·{" "}
-                      {service.active ? "Ativo" : "Pausado"}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={toggleService.isPending}
-                    onClick={() =>
-                      toggleService.mutate({ id: service.id, active: !service.active })
-                    }
-                  >
-                    {service.active ? "Pausar" : "Ativar"}
-                  </Button>
+                <article key={service.id} className="rounded-lg border p-3">
+                  {editingService?.id === service.id ? (
+                    <form onSubmit={submitServiceEdit} className="space-y-3">
+                      <div>
+                        <Label htmlFor={`edit-service-name-${service.id}`}>Nome</Label>
+                        <Input
+                          id={`edit-service-name-${service.id}`}
+                          name="name"
+                          required
+                          maxLength={120}
+                          defaultValue={service.name}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`edit-service-description-${service.id}`}>Descrição</Label>
+                        <textarea
+                          id={`edit-service-description-${service.id}`}
+                          name="description"
+                          maxLength={2000}
+                          rows={3}
+                          defaultValue={service.description}
+                          className="mt-2 w-full rounded-lg border bg-background p-3 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`edit-service-kind-${service.id}`}>Tipo</Label>
+                        <select
+                          id={`edit-service-kind-${service.id}`}
+                          name="kind"
+                          defaultValue={service.kind}
+                          className="mt-2 w-full rounded-lg border bg-background p-3 text-sm"
+                        >
+                          <option value="service">Decoração / serviço</option>
+                          <option value="kit">Pegue e monte / kit</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" disabled={updateService.isPending}>
+                          {updateService.isPending ? "Salvando..." : "Salvar alterações"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                          disabled={updateService.isPending}
+                          onClick={() => setEditingService(null)}
+                        >
+                          Cancelar
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium">{service.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {service.kind === "kit" ? "Pegue e monte" : "Decoração"} ·{" "}
+                          {service.active ? "Ativo" : "Pausado"}
+                        </p>
+                        {service.description && (
+                          <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">
+                            {service.description}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={Boolean(editingService) || toggleService.isPending}
+                          onClick={() => setEditingService(service)}
+                        >
+                          Editar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={toggleService.isPending || updateService.isPending}
+                          onClick={() =>
+                            toggleService.mutate({ id: service.id, active: !service.active })
+                          }
+                        >
+                          {service.active ? "Pausar" : "Ativar"}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </article>
               ))
             ) : (
@@ -511,7 +624,7 @@ export function AdminAgendaPanel() {
                     ))}
                   </select>
                   <span className="text-xs text-muted-foreground">
-                    Atualizado em {new Date(booking.status_changed_at).toLocaleString("pt-BR")}
+                    Atualizado em {formatBrazilDateTime(booking.status_changed_at)}
                   </span>
                 </div>
               </article>

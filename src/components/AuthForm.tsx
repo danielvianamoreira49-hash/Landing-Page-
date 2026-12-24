@@ -39,7 +39,11 @@ export function AuthForm({
       const callback = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`;
       if (mode === "phone") {
         const parsed = phoneSchema.parse(phone);
-        if (phoneSent && otp) {
+        if (phoneSent) {
+          if (!/^\\d{6}$/.test(otp)) {
+            setError("Digite o código de 6 dígitos recebido por SMS.");
+            return;
+          }
           const { error } = await supabase.auth.verifyOtp({
             phone: parsed,
             token: otp,
@@ -163,7 +167,7 @@ export function AuthForm({
           disabled={busy}
           onClick={() => void social("apple")}
         >
-          Continue with Apple
+          Continuar com Apple
         </Button>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Apple: requer configuração do responsável. SMS: configuração ainda não verificada. Use
@@ -224,6 +228,7 @@ export function AuthForm({
                   autoComplete="one-time-code"
                   pattern="[0-9]{6}"
                   maxLength={6}
+                  required
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                 />

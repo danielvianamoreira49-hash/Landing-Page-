@@ -1,38 +1,47 @@
 # Validação técnica — FestDecor
 
-Última execução completa: **24/12/2026**
+Última execução completa aprovada: **24/12/2026**
 
-Commit validado: `2c36f85be58079e6b3e0c8b74eee0c37fcff664f`
+Commit validado: `2ee8b4d2c80f8995ec7862561a20a84601a5e103`
 
-[GitHub Actions — execução #76](https://github.com/danielvianamoreira49-hash/Landing-Page-/actions/runs/51647116163)
+[GitHub Actions — execução #126](https://github.com/danielvianamoreira49-hash/Landing-Page-/actions/runs/51649946179)
 
-## Resultado dos testes
+## Resultado
 
-- Instalação via Bun: aprovada.
+- Instalação reproduzível via Bun (`bun install --frozen-lockfile`): aprovada.
 - Prettier (`bun run format:check`): aprovado.
-- ESLint: 0 erros e 8 avisos não bloqueantes de Fast Refresh.
-- Vitest: 3 arquivos e 22 testes aprovados.
-- Build de produção: cliente, SSR e Nitro aprovados.
+- ESLint: 0 erros e 8 avisos não bloqueantes de React Fast Refresh.
+- Vitest: 4 arquivos e 27 testes aprovados.
+- Build de produção: cliente, SSR e Nitro (preset Node) aprovados.
 
-O workflow usa permissões de conteúdo somente leitura e não altera automaticamente arquivos da branch.
+## Cobertura dos testes
 
-## Cobertura adicionada nesta revisão
+- Normalização de telefone para E.164 e validação de OTP SMS com seis dígitos.
+- Datas/horários válidos, limites de convidados e telefone/e-mail obrigatórios.
+- Detecção de sobreposição e permissão de horários adjacentes.
+- Mensagens de erro de reserva sem expor detalhes internos do banco.
+- Fuso horário de São Paulo e rótulos de status em português.
+- Caminhos seguros de retorno pós-login.
+- Interface de cadastro com consentimento de termos, login social direto via Supabase, SMS OTP e login por e-mail/senha.
 
-- Validação de telefone E.164 e código SMS de seis dígitos.
-- Rejeição de datas e horários impossíveis.
-- Detecção de sobreposição de horários e permissão de intervalos adjacentes.
-- Mensagens de falha de reserva sem expor detalhes internos do banco.
-- Formatação de datas no fuso de São Paulo.
-- Páginas de Termos e Privacidade e consentimento no cadastro.
+## Refatoração sem dependência do construtor anterior
 
-## Limites que permanecem
+- OAuth social usa `supabase.auth.signInWithOAuth` diretamente.
+- Sessões usam `localStorage` padrão no navegador; SSR não tenta persistir sessão no servidor.
+- Removidos pacotes de autenticação/build, storage de preview, telemetria e metadados exclusivos da plataforma anterior.
+- Vite + TanStack Start + Nitro constroem para Node; `vercel.json` registra o framework.
+- `.env.example` usa variáveis genéricas de Supabase e não contém valores reais.
 
-- A constraint adicional da migration `0002_confirmed_booking_exclusion` ainda não foi confirmada no banco remoto.
-- Google, Apple, SMS e SMTP ainda exigem credenciais reais e testes.
-- Cadastro, confirmação, recuperação de senha e OAuth ainda precisam de teste ponta a ponta.
-- O isolamento entre duas contas reais ainda não foi testado.
-- A nova versão ainda não foi publicada no domínio de produção.
+## Limites de validação
 
-A auditoria do banco está em [BACKEND_AUDIT.md](./BACKEND_AUDIT.md).
+- CI compila/testa código, mas não substitui teste visual em navegador ou teste ponta a ponta com usuários reais.
+- Um projeto Supabase independente ainda precisa ser criado e configurado; nenhum banco foi criado ou alterado nesta refatoração.
+- Nenhuma conta, reserva, serviço ou produto do backend anterior foi migrado.
+- A migration `0002_confirmed_booking_exclusion` ainda precisa ser aplicada e confirmada no novo banco.
+- SMTP, Google, Apple e SMS precisam de credenciais reais e testes nos respectivos provedores.
+- O isolamento entre duas contas reais ainda precisa ser verificado no novo backend.
+- Vercel ainda não está conectado e o domínio não foi publicado por esta branch.
 
-O roteiro de credenciais e callbacks está em [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md).
+## Próximos passos
+
+Consulte [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md) para a sequência de criação do banco, migrations, callbacks e provedores. A auditoria histórica do backend antigo foi preservada e identificada como tal em [BACKEND_AUDIT.md](./BACKEND_AUDIT.md).

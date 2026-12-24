@@ -143,12 +143,21 @@ function RootComponent() {
 
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(({ data }) => {
-      if (active) {
-        setUser(data.user);
-        setLoading(false);
-      }
-    });
+    void supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (active) {
+          setUser(data.user);
+          setLoading(false);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("[FestDecor] Failed to restore customer session:", error);
+        if (active) {
+          setUser(null);
+          setLoading(false);
+        }
+      });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       setUser(session?.user ?? null);

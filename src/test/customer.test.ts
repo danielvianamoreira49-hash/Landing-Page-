@@ -95,7 +95,6 @@ describe("account and authentication helpers", () => {
     );
   });
 
-
   it("maps booking failures to customer-safe messages", () => {
     expect(bookingError({ message: "Data bloqueada" })).toContain("indisponível");
     expect(bookingError({ message: "Horário indisponível" })).toContain("indisponível");

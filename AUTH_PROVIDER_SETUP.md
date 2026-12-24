@@ -4,14 +4,14 @@ Este documento descreve a configuração externa necessária para que os método
 
 ## Estado do código
 
-| Método | Código | Configuração externa |
-|---|---|---|
-| E-mail e senha | Implementado | Confirmar SMTP e política de confirmação |
-| Link mágico por e-mail | Implementado para contas existentes | Confirmar SMTP e URLs de retorno |
-| Recuperação de senha | Implementada | Confirmar SMTP e URL de retorno |
-| Google | Lovable OAuth broker ou Supabase OAuth direto | Habilitar provedor e configurar credenciais/callback |
-| Apple ID | Lovable OAuth broker ou Supabase OAuth direto | Configurar Apple Services ID, chave e callback |
-| Telefone por SMS | Fluxo OTP preparado com Supabase Auth | Configurar provedor SMS, template, CAPTCHA e limites |
+| Método                 | Código                                        | Configuração externa                                 |
+| ---------------------- | --------------------------------------------- | ---------------------------------------------------- |
+| E-mail e senha         | Implementado                                  | Confirmar SMTP e política de confirmação             |
+| Link mágico por e-mail | Implementado para contas existentes           | Confirmar SMTP e URLs de retorno                     |
+| Recuperação de senha   | Implementada                                  | Confirmar SMTP e URL de retorno                      |
+| Google                 | Lovable OAuth broker ou Supabase OAuth direto | Habilitar provedor e configurar credenciais/callback |
+| Apple ID               | Lovable OAuth broker ou Supabase OAuth direto | Configurar Apple Services ID, chave e callback       |
+| Telefone por SMS       | Fluxo OTP preparado com Supabase Auth         | Configurar provedor SMS, template, CAPTCHA e limites |
 
 O código suporta dois modos de OAuth social:
 

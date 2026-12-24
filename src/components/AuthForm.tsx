@@ -157,9 +157,24 @@ export function AuthForm({
           />
           <span>
             Para continuar com Google ou Apple, concordo com os{" "}
-            <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Termos de uso</a>
-            {" "}e li o{" "}
-            <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Aviso de privacidade</a>.
+            <a
+              href="/termos"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary underline"
+            >
+              Termos de uso
+            </a>{" "}
+            e li o{" "}
+            <a
+              href="/privacidade"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary underline"
+            >
+              Aviso de privacidade
+            </a>
+            .
           </span>
         </label>
       </div>

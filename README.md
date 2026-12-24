@@ -14,7 +14,7 @@ Aplicação responsiva para a FestDecor, com catálogo de produtos afiliados da 
 
 ## Rodar localmente
 
-Requer Node.js 22+ e Bun.
+Requer Node.js 22+ e Bun. Use `VITE_AUTH_MODE=lovable` para a hospedagem Lovable ou `VITE_AUTH_MODE=supabase` quando os provedores nativos do seu projeto Supabase estiverem configurados.
 
 ```bash
 bun install --frozen-lockfile

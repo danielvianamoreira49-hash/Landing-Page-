@@ -4,6 +4,8 @@ O aplicativo agora usa diretamente o Supabase Auth. Não usa mais o broker OAuth
 
 **Nenhuma credencial está armazenada neste repositório.** Nunca cole Client Secrets, chaves privadas, tokens SMS, connection strings com senha ou a chave service_role em mensagens, issues ou arquivos versionados.
 
+> **Estado do provisionamento (24/12/2026):** o projeto Supabase independente ainda não foi criado. A organização gratuita já atingiu o limite de dois projetos ativos. O upgrade Pro necessário na organização atual teria estimativa aproximada de US$ 45/mês para os três projetos ativos em Micro, conforme uso/tamanho de compute. Nenhuma mudança de plano foi feita. A criação só continua após aprovação específica desse custo pelo responsável pelo faturamento. Os projetos existentes permanecem intactos.
+
 ## 1. Variáveis de ambiente
 
 Configure no host e no arquivo local .env.local:

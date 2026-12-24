@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -29,7 +29,7 @@ export function AdminAgendaPanel() {
   const [accessError, setAccessError] = useState("");
   const [formError, setFormError] = useState("");
 
-  const refreshAccess = async () => {
+  const refreshAccess = useCallback(async () => {
     setChecking(true);
     setAccessError("");
     try {
@@ -53,7 +53,7 @@ export function AdminAgendaPanel() {
     } finally {
       setChecking(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void refreshAccess();
@@ -62,7 +62,7 @@ export function AdminAgendaPanel() {
       void queryClient.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
-  }, [queryClient]);
+  }, [queryClient, refreshAccess]);
 
   const services = useQuery({
     queryKey: ["admin-services"],

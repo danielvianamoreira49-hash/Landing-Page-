@@ -410,7 +410,7 @@ function HomePage() {
       </main>
 
       <footer className="border-t border-border bg-card px-4 py-8 text-center text-xs leading-relaxed text-muted-foreground">
-        <div className="mx-auto max-w-4xl space-y-2">
+        <div className="mx-auto max-w-4xl space-y-3">
           <p>
             Alguns links levam à Shopee e podem gerar comissão para a Fest e Decor Viana’s –
             Empress, sem custo extra para você. Preços, estoque e prazos são definidos pela Shopee e
@@ -419,6 +419,17 @@ function HomePage() {
           <p className="font-medium text-foreground/80">
             Fest e Decor Viana’s – Empress (FestDecor) · Tamoios, Cabo Frio/RJ
           </p>
+          <nav aria-label="Informações legais" className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
+            <Link to="/privacidade" className="underline underline-offset-4 hover:text-primary">
+              Privacidade e dados
+            </Link>
+            <Link to="/termos" className="underline underline-offset-4 hover:text-primary">
+              Termos de uso
+            </Link>
+            <Link to="/reservar" className="underline underline-offset-4 hover:text-primary">
+              Pedir orçamento
+            </Link>
+          </nav>
         </div>
       </footer>
 

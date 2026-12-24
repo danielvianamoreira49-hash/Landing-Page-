@@ -12,7 +12,9 @@ export const phoneSchema = z
   .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "Informe telefone com DDD e código do país."));
 
 export const passwordSchema = z.string().min(8, "Use pelo menos 8 caracteres.").max(128);
-export const smsOtpSchema = z.string().regex(/^\d{6}$/, "Digite o código de 6 dígitos recebido por SMS.");
+export const smsOtpSchema = z
+  .string()
+  .regex(/^\d{6}$/, "Digite o código de 6 dígitos recebido por SMS.");
 
 export const profileSchema = z.object({
   display_name: z.string().trim().max(120),

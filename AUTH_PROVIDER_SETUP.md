@@ -8,14 +8,14 @@ O aplicativo agora usa diretamente o Supabase Auth. Não usa mais o broker OAuth
 
 Configure no host e no arquivo local .env.local:
 
-| Variável | Onde é usada | Sensibilidade |
-| --- | --- | --- |
-| VITE_SUPABASE_URL | Browser | Pública |
-| VITE_SUPABASE_PUBLISHABLE_KEY | Browser | Pública |
-| SUPABASE_URL | Servidor | Pública |
-| SUPABASE_PUBLISHABLE_KEY | Servidor | Pública |
-| SUPABASE_SERVICE_ROLE_KEY | Código server-only, quando necessário | **Segredo** |
-| SUPABASE_DB_URL | Drizzle/migrations | **Segredo** |
+| Variável                       | Onde é usada                         | Sensibilidade |
+| ------------------------------ | ------------------------------------ | ------------- |
+| VITE_SUPABASE_URL              | Browser                              | Pública       |
+| VITE_SUPABASE_PUBLISHABLE_KEY  | Browser                              | Pública       |
+| SUPABASE_URL                   | Servidor                             | Pública       |
+| SUPABASE_PUBLISHABLE_KEY       | Servidor                             | Pública       |
+| SUPABASE_SERVICE_ROLE_KEY      | Código server-only, quando necessário | **Segredo**   |
+| SUPABASE_DB_URL                | Drizzle/migrations                   | **Segredo**   |
 
 As chaves publishable podem ficar no frontend; a chave service_role e a senha da connection string nunca. Não use prefixo VITE_ para segredos.
 

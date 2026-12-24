@@ -1,84 +1,63 @@
-# Plano de migração para Neon — FestDecor
+# FestDecor — migração para Neon Free
 
-Atualizado em 24/12/2026. Este documento é um plano de execução; não afirma que o banco Neon já foi criado nem que a aplicação já está migrada.
+Atualizado em 24/12/2026. Este documento separa o que foi efetivamente provisionado do que ainda precisa de código, validação e conexão de hospedagem. O site que já está publicado continua intocado.
 
-## Objetivo
+## O que já foi provisionado
 
-Trocar o backend Supabase por Neon Free sem alterar o site que está publicado. Toda a validação deverá ocorrer nesta branch e numa implantação de preview. Não reutilizar nem pausar os outros projetos Supabase.
+**Conta Neon**
+- Organização: `Daniel`, plano `Free`.
+- Projeto: `FestDecor`, PostgreSQL 18, AWS us-east-1 (N. Virginia).
+- A branch padrão `production` foi preservada e não recebeu alterações desta migração.
 
-## Arquitetura alvo (custo zero dentro das cotas)
+**Ambiente de prévia**
+- Branch: `festdecor-preview` (isolada da branch padrão).
+- Banco: `neondb`.
+- Neon Managed Better Auth já habilitado nessa branch.
+- Data API habilitada com autenticação Neon Auth.
+- Magic Link habilitado (10 minutos).
+- Domínios confiáveis adicionados: `https://festdecor-vianas.netlify.app`, `https://festdecor-preview--festdecor-vianas.netlify.app` e `http://localhost:5173`.
+- Bucket público `product-images` criado para leitura das imagens. O bucket privado preexistente `uploads` foi mantido.
+- A URL pública base do banco, usada pelo SDK no build da prévia, é `https://ep-little-morning-bl54nmyp.c-17.us-east-1.aws.neon.tech/neondb`. Ela não contém senha nem credencial privada.
 
-- PostgreSQL: Neon Free.
-- Autenticação: Neon Managed Better Auth.
-- API de dados: Neon Data API, compatível com PostgREST.
-- Cliente: `@neon/neon-js/supabase`, mantendo a maior parte das chamadas atuais de `auth` e `from()`.
-- Arquivos: Neon Object Storage, via S3 SDK no servidor.
-- Hospedagem comercial: Netlify Free, respeitando o teto mensal e sem ativar add-ons pagos.
+**Netlify**
+- Novo projeto vazio `festdecor-vianas` criado no time Free.
+- Pré-visualizações protegidas por login SSO do time; a regra não foi aplicada à produção.
+- O repositório GitHub ainda não está vinculado e nenhum build/deploy foi iniciado.
+- A gravação de variáveis de ambiente via integração retornou HTTP 403. Portanto, nenhuma variável foi salva no Netlify. Não existe deploy de aplicação nesse site até agora.
 
-Cotas Free publicadas pela Neon: 100 CU-horas por projeto/mês, 1 GB de PostgreSQL, 5 GB de transferência pública, 5 GB de Object Storage e até 60 mil usuários ativos mensais no Managed Better Auth. Ao atingir as cotas, serviços podem ser suspensos ou limitados até a renovação; isso não equivale a hospedagem com disponibilidade garantida. Verifique o uso no painel e não altere para plano pago.
+## O que ainda NÃO foi migrado ou testado
 
-## Provisionamento Neon — ainda pendente
+- O código da branch `festdecor-transfer` ainda importa `@supabase/supabase-js` e aponta para Supabase. A migração do cliente, autenticação, consultas e Storage ainda não foi feita.
+- Nenhuma tabela do app (`products`, `services`, `profiles`, `booking_requests`, `date_blocks`, etc.) foi criada no banco Neon. O esquema `neon_auth` foi provisionado pelo serviço de autenticação.
+- As migrations Supabase atuais não podem ser aplicadas sem adaptação: referenciam `auth.users`, políticas/objetos `storage.objects` e gatilhos que não se aplicam ao esquema Neon.
+- A primeira conta de administrador ainda não existe. O papel admin deve ser concedido de forma controlada após a responsável criar sua própria conta, nunca por promoção automática do primeiro visitante.
+- O login por SMS não é suportado no caminho de migração Managed Better Auth; o botão/fluxo precisa ser removido ou substituído.
+- Google compartilhado é apenas para desenvolvimento. Google de produção exige OAuth Client próprio; Apple exige credenciais próprias e acesso ao Apple Developer.
+- O SMTP compartilhado da Neon é adequado a desenvolvimento/teste. Para produção, configure SMTP próprio e ative verificação de e-mail.
+- Upload de fotos ainda não foi implementado. Leituras públicas do bucket são permitidas; uploads/exclusões exigem credencial no servidor ou URLs pré-assinadas curtas. Nunca entregar chaves S3 ao navegador.
+- A variável `VITE_NEON_URL` ainda não foi gravada no Netlify por causa do HTTP 403.
 
-1. Criar um projeto Neon Free numa região AWS que suporte Object Storage, preferencialmente us-east-1 (N. Virginia) ou us-east-2 (Ohio), PostgreSQL 18 ou anterior.
-2. Em Postgres > Data API, ativar o Data API e selecionar Neon Managed Better Auth.
-3. Confirmar no painel que o Data API e Managed Better Auth estão ativos para o branch e banco corretos.
-4. Copiar somente o endereço HTTPS base do banco (host + nome do banco), sem usuário, senha, parâmetros ou connection string Postgres. O SDK deriva Auth e Data API a partir dele.
-5. Não inserir credenciais no GitHub, em issues, nos arquivos versionados ou no frontend.
+## Próximos passos técnicos obrigatórios
 
-## Alterações necessárias no código
+1. Vincular o site Netlify `festdecor-vianas` ao repositório GitHub `danielvianamoreira49-hash/Landing-Page-`, selecionando a branch `festdecor-transfer` como branch de prévia (não produção).
+2. Configurar `VITE_NEON_URL` no contexto de Deploy Preview/branch. É uma URL pública de endpoint, sem senha; não armazenar credenciais privilegiadas no frontend.
+3. Adaptar o cliente para `@neon/neon-js/supabase` e remover os fluxos incompatíveis.
+4. Converter as migrations para a estrutura Neon: as FKs de usuários devem apontar para `neon_auth.user(id)`; manter `auth.uid()`/RLS; remover triggers em tabelas internas de Neon Auth e substituir o bootstrap de admin por concessão manual controlada.
+5. Aplicar o esquema somente em `festdecor-preview`, conferir grants/RLS e testar isolamento entre clientes.
+6. Implementar upload server-side/presigned para o bucket `product-images`.
+7. Executar format, lint, testes e build no GitHub Actions; validar cadastro, login, sessão, recuperação, catálogo, imagens, agenda, reservas e painel.
+8. Revisar SMTP/OAuth/verificação de e-mail e segurança antes de qualquer publicação.
+9. Só depois de testes e aprovação da responsável, decidir se e quando substituir a produção. Não alterar a branch padrão, domínio ou site atual durante a fase de prévia.
 
-### Cliente e autenticação
+## Limites do plano gratuito
 
-- Instalar `@neon/neon-js` e usar `createClient` de `@neon/neon-js/supabase`.
-- Variável pública Vite: `VITE_NEON_URL` (URL HTTPS base da Neon, não a connection string Postgres).
-- Remover `@supabase/supabase-js` somente depois da substituição dos usos e dos tipos.
-- Manter e testar e-mail/senha, OAuth, sessão, sair e recuperação de acesso usando o adaptador de compatibilidade.
-- Remover o fluxo SMS; a migração oficial não suporta autenticação por telefone.
-- Rever confirmação de e-mail e recuperação de senha: o comportamento de verificação difere do Supabase.
-- Contas e hashes de senha existentes não são portáveis. Este backend é novo; usuários precisarão criar contas novas.
-
-### Banco, RLS e função administrativa
-
-- Neon Managed Better Auth mantém usuários em `neon_auth.user`; não existe `auth.users` como no Supabase.
-- Neon Data API instala/configura `pg_session_jwt`; políticas RLS devem usar `auth.uid()` (UUID) ou `auth.user_id()` (texto) conforme o tipo da coluna.
-- Preservar papéis `anon` e `authenticated`, grants mínimos e RLS para cada tabela.
-- Revisar qualquer FK, trigger ou função que faça referência a `auth.users`, `auth.uid()` ou `auth.role()`.
-- Não manter o mecanismo atual que promove automaticamente o primeiro usuário público a administrador: ele permitiria que um visitante que se cadastrasse primeiro assumisse o painel. Criar a conta da responsável como cliente e atribuir o papel admin manualmente no banco, com verificação do ID/e-mail antes de abrir o cadastro público.
-- Preservar as regras de solicitação pendente, histórico de status, bloqueios de datas, limite de solicitações e exclusão de horários confirmados sobrepostos.
-
-### Fotos do catálogo
-
-- Substituir `supabase.storage` por Neon Object Storage via endpoint S3 e AWS SDK somente no servidor.
-- Criar bucket `product-images` com leitura pública apenas se as imagens forem públicas; uploads e exclusões precisam passar por endpoint autenticado e autorização de administrador.
-- Não enviar Access Key/Secret Key ao browser. Gerar URL pública ou URL pré-assinada curta apenas depois de validar a sessão e o objeto.
-- Guardar o object key na tabela de produtos. Não registrar segredo nem URL assinada permanente no banco.
-
-## Ordem segura de execução
-
-1. Conectar a integração Neon e verificar a conta/projeto Free.
-2. Provisionar o banco, Data API, Managed Better Auth e bucket S3.
-3. Converter as migrations; remover referências a `auth.users` e revisar grants/RLS.
-4. Aplicar o esquema num banco vazio e conferir as tabelas, índices, constraints e funções.
-5. Migrar o cliente e a autenticação; remover SMS; substituir Storage.
-6. Atualizar os testes para autenticação, perfis, papéis, catálogo, uploads, agenda e reservas.
-7. Executar format, lint, testes e build no GitHub Actions.
-8. Conectar o repo à hospedagem somente em preview, configurar as variáveis no painel seguro e testar todos os fluxos.
-9. Fazer revisão de segurança: usuário A não lê dados do usuário B; cliente não altera catálogo/agenda; administrador não pode ser obtido pelo cadastro público; horários bloqueados ou sobrepostos são recusados pelo banco.
-10. Só depois de validar a preview e ter aprovação da responsável pelo negócio, decidir a substituição do site atual. Não alterar domínio ou produção antes disso.
-
-## Limites conhecidos / não declarar como concluído
-
-- A integração Neon ainda não está conectada nesta conversa; projeto, Data API, Better Auth e bucket ainda não foram verificados.
-- A integração Netlify ainda não está disponível nesta conversa; a conta não foi vinculada ao repositório e nenhum deploy foi iniciado.
-- O código da branch `festdecor-transfer` ainda usa Supabase até que as alterações acima sejam feitas e os testes passem.
-- O site publicado e os projetos Supabase existentes permanecem intocados.
+O projeto permanece no plano Neon Free e o site no time Netlify Free. A utilização está sujeita às cotas e limites desses planos; não há garantia de disponibilidade ilimitada. Nenhum upgrade ou add-on pago foi contratado.
 
 ## Referências oficiais
 
-- Migração Supabase → Neon: https://neon.com/docs/auth/migrate/from-supabase
-- Neon Managed Better Auth e Data API SDK: https://neon.com/docs/reference/javascript-sdk
-- Data API e RLS: https://neon.com/docs/data-api/get-started
-- JWT/RLS no Postgres: https://neon.com/docs/extensions/pg_session_jwt
-- Neon Object Storage: https://neon.com/docs/storage/overview
-- Autorização de arquivos: https://neon.com/docs/storage/user-files
-- Cotas e planos Neon: https://neon.com/docs/introduction/plans
+- [Migrar Supabase para Neon](https://neon.com/docs/auth/migrate/from-supabase)
+- [SDK Neon Auth + Data API](https://neon.com/docs/reference/javascript-sdk)
+- [Data API e RLS](https://neon.com/docs/data-api/get-started)
+- [Produção do Managed Better Auth](https://neon.com/docs/auth/production-checklist)
+- [Neon Object Storage](https://neon.com/docs/storage/overview)
+- [Planos e cotas Neon](https://neon.com/docs/introduction/plans)

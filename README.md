@@ -1,43 +1,51 @@
 # FestDecor — Fest e Decor Viana’s – Empress
 
-Aplicação responsiva para a FestDecor, com catálogo de produtos afiliados da Shopee e solicitação de orçamento para serviços de decoração e pegue e monte em Tamoios, Cabo Frio/RJ.
+Aplicação responsiva de catálogo e pedidos de orçamento para a FestDecor, em Tamoios,
+Cabo Frio/RJ.
 
-## Stack atual do código
+## Código atual
 
-- React + TypeScript
-- TanStack Start / Router / Query
-- Vite + Nitro
-- Tailwind CSS v4 + shadcn/ui
-- Supabase Auth + PostgreSQL + RLS (implementação atual da branch)
-- Drizzle migrations
-- Vitest / Testing Library
-- Bun
+- React e TypeScript.
+- TanStack Start, Router e Query.
+- Vite, Nitro e Tailwind CSS.
+- Supabase Auth, PostgreSQL e RLS (ainda usados pelo código).
+- Drizzle, Vitest e Testing Library.
+- Bun para instalação e scripts.
 
-## Estado da migração para Neon Free
+## Migração para Neon Free
 
 A infraestrutura de prévia já foi provisionada na Neon:
-- Projeto Free `FestDecor`, PostgreSQL 18, AWS us-east-1.
+
+- Projeto Free `FestDecor`, PostgreSQL 18, região AWS us-east-1.
 - Branch isolada `festdecor-preview`.
-- Neon Managed Better Auth e Data API ativos na branch de prévia.
-- Magic Link habilitado e domínios de prévia/localhost autorizados.
-- Bucket `product-images` público para leitura, criado na branch de prévia.
-- A branch padrão `production` do banco não foi modificada.
+- Neon Managed Better Auth ativo na prévia.
+- Neon Data API ativa com autenticação Neon Auth.
+- Magic Link ativo e origens de prévia autorizadas.
+- Bucket `product-images` público para leitura.
 
-Um site Netlify Free separado, `festdecor-vianas`, também foi criado. O repositório GitHub ainda não está vinculado, não há variáveis de ambiente gravadas (a operação retornou HTTP 403) e nenhum deploy foi iniciado.
+A branch padrão do banco, chamada `production`, não foi alterada.
 
-**Importante:** o código deste branch ainda usa Supabase. O banco de aplicação Neon ainda não recebeu as tabelas do catálogo, perfis, serviços, agenda ou solicitações. A migração de código, SQL/RLS, imagens e testes precisa acontecer antes de qualquer uso real. O site atualmente publicado e os outros projetos Supabase permanecem intocados.
+Um projeto Netlify Free separado, `festdecor-vianas`, também foi criado.
+O projeto ainda não está vinculado ao repositório GitHub e não tem deploy.
+A integração retornou HTTP 403 ao tentar gravar variáveis de ambiente.
 
-O plano detalhado e o estado das pendências estão em [NEON_MIGRATION.md](./NEON_MIGRATION.md).
+**Atenção:** o código ainda usa Supabase. As tabelas de aplicação ainda não foram
+criadas na Neon, e a migração de autenticação, banco, RLS e imagens não foi concluída.
+O site publicado e os outros projetos Supabase permanecem intactos.
 
-## Rodar o código no estado atual
+Consulte [NEON_MIGRATION.md](./NEON_MIGRATION.md) para o estado e as próximas etapas.
 
-Requer Node.js 22+ e Bun. Até a migração de código terminar, o checkout desta branch ainda requer as variáveis Supabase indicadas em `.env.example`.
+## Rodar o código atual
+
+Requer Node.js 22+ e Bun. Até a migração terminar, este branch ainda usa
+as variáveis de Supabase listadas em `.env.example`.
 
 1. Copie `.env.example` para `.env.local`.
-2. Configure apenas variáveis de um ambiente Supabase de desenvolvimento que você tenha permissão para usar.
-3. Nunca exponha chaves secretas em `VITE_*`, no navegador ou em commits.
+2. Configure apenas um ambiente de desenvolvimento autorizado.
+3. Nunca exponha segredos em variáveis `VITE_*` ou no navegador.
 
 Comandos:
+
 - `bun install --frozen-lockfile`
 - `bun run dev`
 - `bun run format:check`
@@ -46,27 +54,20 @@ Comandos:
 - `bun run build`
 - `bun start`
 
-O arquivo `.env.local` não deve ser versionado.
+Não versione o arquivo `.env.local`.
 
-## Estrutura principal
+## Rotas principais
 
-- `src/routes/index.tsx`: catálogo público e apresentação da marca.
-- `src/routes/entrar.tsx`: login e cadastro de cliente.
-- `src/routes/auth.callback.tsx`: callback de confirmação e OAuth.
-- `src/routes/reset-password.tsx`: redefinição de senha.
-- `src/routes/reservar.tsx`: pedido de orçamento.
-- `src/routes/minha-conta.tsx`: perfil e solicitações do cliente.
+- `src/routes/index.tsx`: catálogo e apresentação da marca.
+- `src/routes/entrar.tsx`: acesso e cadastro de clientes.
+- `src/routes/reservar.tsx`: solicitação de orçamento.
+- `src/routes/minha-conta.tsx`: perfil e histórico.
 - `src/routes/admin.tsx`: painel administrativo.
-- `src/routes/privacidade.tsx` e `src/routes/termos.tsx`: páginas legais e consentimento.
-- `src/lib/customer.ts`: validação de dados, datas, telefone e autenticação.
-- `src/lib/bookings.ts`: consultas de serviços e solicitações.
-- `drizzle/migrations`: esquema e regras de perfis, serviços, bloqueios e solicitações; ainda precisam de adaptação para Neon.
+- `src/routes/privacidade.tsx` e `src/routes/termos.tsx`: páginas legais.
 
-## Segurança e regras de negócio
+## Regras de negócio
 
-- O catálogo Shopee é independente dos serviços próprios da FestDecor.
-- Pedidos de orçamento começam pendentes e só a FestDecor pode confirmar.
-- Não há checkout nem cobrança online nesta versão.
-- RLS no banco é a autoridade final para dados de clientes e painel administrativo.
-- Nenhum segredo, chave privada ou connection string privilegiada pertence ao repositório.
-- Não publique nem altere domínio antes de migrar e testar todo o backend.
+- Pedidos começam pendentes e só a FestDecor pode confirmá-los.
+- Não há checkout nem cobrança online.
+- RLS deve controlar dados de clientes e ações administrativas.
+- Não publique nem altere o domínio antes da migração e dos testes.

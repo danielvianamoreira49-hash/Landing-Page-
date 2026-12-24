@@ -96,6 +96,39 @@ export function authError(
   return "Não foi possível entrar. Tente novamente ou use outro método.";
 }
 
+
+export function bookingError(error: { message: string; code?: string | undefined }): string {
+  if (/data bloqueada|date blocked/i.test(error.message)) {
+    return "Essa data está indisponível. Escolha outra data.";
+  }
+  if (/horário indisponível|no overlap|exclusion|conflicting key/i.test(error.message)) {
+    return "Esse horário acabou de ficar indisponível. Escolha outro horário.";
+  }
+  if (/serviço indisponível|service unavailable/i.test(error.message)) {
+    return "Esse serviço não está mais disponível. Atualize a página e escolha outro.";
+  }
+  if (/limite de solicitações|rate limit|too many/i.test(error.message)) {
+    return "Você atingiu o limite temporário de solicitações. Tente novamente mais tarde.";
+  }
+  if (/row-level security|permission denied|not authorized|unauthorized/i.test(error.message)) {
+    return "Sua sessão pode ter expirado. Entre novamente e tente enviar o pedido.";
+  }
+  if (error.code === "23503" || error.code === "23505" || error.code === "23514") {
+    return "Não foi possível validar os dados ou a disponibilidade. Atualize a página e tente novamente.";
+  }
+  return "Não foi possível enviar o pedido agora. Confira sua conexão e tente novamente.";
+}
+
+export function formatBrazilDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Data não disponível";
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(date);
+}
+
 export function brazilToday(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",

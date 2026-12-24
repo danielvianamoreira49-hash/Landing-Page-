@@ -1,0 +1,1 @@
+ALTER TABLE public.booking_requests ADD CONSTRAINT confirmed_bookings_no_overlap EXCLUDE USING gist (tsrange(event_date + start_time, event_date + end_time, '[)') WITH &&) WHERE (status='confirmed');

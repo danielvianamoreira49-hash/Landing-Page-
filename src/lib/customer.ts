@@ -33,12 +33,20 @@ const eventDateSchema = z
     );
   }, "Informe uma data válida.");
 
+const eventTimeSchema = z
+  .string()
+  .regex(/^\d{2}:\d{2}$/, "Informe um horário válido.")
+  .refine((value) => {
+    const [hours, minutes] = value.split(":").map(Number);
+    return hours < 24 && minutes < 60;
+  }, "Informe um horário válido.");
+
 export const requestSchema = z
   .object({
     service_id: z.string().uuid("Selecione um serviço ou kit."),
     event_date: eventDateSchema,
-    start_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o início."),
-    end_time: z.string().regex(/^\d{2}:\d{2}$/, "Informe o término."),
+    start_time: eventTimeSchema,
+    end_time: eventTimeSchema,
     location: z.string().trim().min(1, "Informe o local.").max(300),
     guest_count: z.coerce.number().int().min(1).max(10000),
     contact_name: z.string().trim().min(1, "Informe seu nome.").max(120),

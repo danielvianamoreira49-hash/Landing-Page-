@@ -271,9 +271,32 @@ export function AuthForm({
             )}
             {mode === "signup" && (
               <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-                <input type="checkbox" name="accept_terms" required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+                <input
+                  type="checkbox"
+                  name="accept_terms"
+                  required
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                />
                 <span>
-                  Li e aceito os <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Termos de uso</a> e o <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Aviso de privacidade</a>.
+                  Li e aceito os{" "}
+                  <a
+                    href="/termos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary underline"
+                  >
+                    Termos de uso
+                  </a>{" "}
+                  e o{" "}
+                  <a
+                    href="/privacidade"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary underline"
+                  >
+                    Aviso de privacidade
+                  </a>
+                  .
                 </span>
               </label>
             )}

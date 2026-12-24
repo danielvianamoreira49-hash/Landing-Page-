@@ -108,7 +108,12 @@ export function AccountPanel() {
                   defaultValue={profile.data.phone}
                 />
               </div>
-              {(error || save.error) && <p role="alert">{error || (save.error ? "Não foi possível salvar seu perfil. Tente novamente." : "")}</p>}
+              {(error || save.error) && (
+                <p role="alert">
+                  {error ||
+                    (save.error ? "Não foi possível salvar seu perfil. Tente novamente." : "")}
+                </p>
+              )}
               {save.isSuccess && (
                 <p role="status" className="text-sm">
                   Perfil atualizado.

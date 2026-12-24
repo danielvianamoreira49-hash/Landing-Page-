@@ -419,7 +419,10 @@ function HomePage() {
           <p className="font-medium text-foreground/80">
             Fest e Decor Viana’s – Empress (FestDecor) · Tamoios, Cabo Frio/RJ
           </p>
-          <nav aria-label="Informações legais" className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1">
+          <nav
+            aria-label="Informações legais"
+            className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1"
+          >
             <Link to="/privacidade" className="underline underline-offset-4 hover:text-primary">
               Privacidade e dados
             </Link>

@@ -96,7 +96,6 @@ export function authError(
   return "Não foi possível entrar. Tente novamente ou use outro método.";
 }
 
-
 export function bookingError(error: { message: string; code?: string | undefined }): string {
   if (/data bloqueada|date blocked/i.test(error.message)) {
     return "Essa data está indisponível. Escolha outra data.";

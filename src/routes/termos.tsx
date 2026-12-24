@@ -6,7 +6,10 @@ export const Route = createFileRoute("/termos")({
   head: () => ({
     meta: [
       { title: "Termos de uso | FestDecor" },
-      { name: "description", content: "Regras para uso do site, produtos afiliados e pedidos de orçamento FestDecor." },
+      {
+        name: "description",
+        content: "Regras para uso do site, produtos afiliados e pedidos de orçamento FestDecor.",
+      },
       { name: "robots", content: "index,follow" },
     ],
   }),
@@ -24,10 +27,9 @@ function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-primary">1. Sobre o site</h2>
           <p>
-            A Fest e Decor Viana’s – Empress (FestDecor) apresenta serviços de decoração e
-            opções de pegue e monte, além de reunir produtos de terceiros que podem ser
-            acessados por links de afiliado. O site é informativo e facilita o contato e o
-            pedido de orçamento.
+            A Fest e Decor Viana’s – Empress (FestDecor) apresenta serviços de decoração e opções de
+            pegue e monte, além de reunir produtos de terceiros que podem ser acessados por links de
+            afiliado. O site é informativo e facilita o contato e o pedido de orçamento.
           </p>
         </section>
         <section className="space-y-2">
@@ -42,8 +44,8 @@ function TermsPage() {
           <h2 className="text-lg font-bold text-primary">3. Pedidos de orçamento e reservas</h2>
           <p>
             Enviar o formulário representa um pedido de orçamento, não uma reserva confirmada,
-            contrato fechado ou garantia de disponibilidade. A solicitação começa pendente e
-            depende da análise e confirmação expressa da FestDecor.
+            contrato fechado ou garantia de disponibilidade. A solicitação começa pendente e depende
+            da análise e confirmação expressa da FestDecor.
           </p>
           <p>
             A FestDecor poderá entrar em contato para confirmar detalhes, horários, local,
@@ -54,10 +56,10 @@ function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-primary">4. Produtos e links de afiliado</h2>
           <p>
-            Alguns links levam à Shopee e podem gerar comissão para a FestDecor sem custo extra
-            para você. A compra é concluída diretamente na plataforma externa. Preço, estoque,
-            entrega, pagamento, troca e devolução seguem as informações e regras apresentadas
-            pela Shopee e pelo vendedor no momento da compra.
+            Alguns links levam à Shopee e podem gerar comissão para a FestDecor sem custo extra para
+            você. A compra é concluída diretamente na plataforma externa. Preço, estoque, entrega,
+            pagamento, troca e devolução seguem as informações e regras apresentadas pela Shopee e
+            pelo vendedor no momento da compra.
           </p>
           <p>
             A FestDecor não controla páginas externas e recomenda que você confira o vendedor,
@@ -67,21 +69,30 @@ function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-primary">5. Uso adequado</h2>
           <p>
-            Não tente acessar áreas administrativas, contas de terceiros ou dados que não
-            pertencem a você. Não envie conteúdo ilegal, abusivo ou informações pessoais
-            desnecessárias nos campos do site.
+            Não tente acessar áreas administrativas, contas de terceiros ou dados que não pertencem
+            a você. Não envie conteúdo ilegal, abusivo ou informações pessoais desnecessárias nos
+            campos do site.
           </p>
         </section>
         <section className="space-y-2">
           <h2 className="text-lg font-bold text-primary">6. Atualizações e contato</h2>
           <p>
-            Funcionalidades, catálogo e estes termos podem ser atualizados. Para esclarecer
-            dúvidas sobre um orçamento ou o uso do site, fale com a FestDecor pelo WhatsApp.
+            Funcionalidades, catálogo e estes termos podem ser atualizados. Para esclarecer dúvidas
+            sobre um orçamento ou o uso do site, fale com a FestDecor pelo WhatsApp.
           </p>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-block font-semibold text-primary underline">Falar com a FestDecor</a>
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block font-semibold text-primary underline"
+          >
+            Falar com a FestDecor
+          </a>
         </section>
         <div className="border-t pt-5">
-          <Link to="/privacidade" className="font-semibold text-primary underline">Ler aviso de privacidade</Link>
+          <Link to="/privacidade" className="font-semibold text-primary underline">
+            Ler aviso de privacidade
+          </Link>
         </div>
       </article>
     </CustomerShell>

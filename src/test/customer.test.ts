@@ -4,6 +4,7 @@ import {
   bookingError,
   formatBrazilDateTime,
   normalizePhone,
+  overlapsOccupiedTime,
   phoneSchema,
   requestSchema,
   safeReturnPath,
@@ -38,6 +39,17 @@ describe("customer input validation", () => {
     expect(smsOtpSchema.safeParse("123456").success).toBe(true);
     expect(smsOtpSchema.safeParse("12345").success).toBe(false);
     expect(smsOtpSchema.safeParse("12a456").success).toBe(false);
+  });
+
+  it("detects overlapping confirmed event times but allows adjacent intervals", () => {
+    const slots = [
+      { blocked: false, start_time: "10:00:00", end_time: "12:00:00" },
+      { blocked: true, start_time: null, end_time: null },
+    ];
+    expect(overlapsOccupiedTime("11:00", "13:00", slots)).toBe(true);
+    expect(overlapsOccupiedTime("09:00", "10:00", slots)).toBe(false);
+    expect(overlapsOccupiedTime("12:00", "13:00", slots)).toBe(false);
+    expect(overlapsOccupiedTime("08:00", "09:00", slots)).toBe(false);
   });
 
   it("rejects a phone number that cannot be normalized", () => {

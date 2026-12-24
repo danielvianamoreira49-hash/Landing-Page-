@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   authError,
+  bookingError,
+  formatBrazilDateTime,
   normalizePhone,
   phoneSchema,
   requestSchema,
@@ -91,6 +93,21 @@ describe("account and authentication helpers", () => {
     expect(authError({ message: "over_request_rate_limit", code: undefined })).toContain(
       "Muitas tentativas",
     );
+  });
+
+
+  it("maps booking failures to customer-safe messages", () => {
+    expect(bookingError({ message: "Data bloqueada" })).toContain("indisponível");
+    expect(bookingError({ message: "Horário indisponível" })).toContain("indisponível");
+    expect(bookingError({ message: "permission denied" })).toContain("sessão");
+    expect(bookingError({ message: "internal database detail" })).not.toContain(
+      "internal database detail",
+    );
+  });
+
+  it("formats administrative timestamps in the Brazil timezone", () => {
+    expect(formatBrazilDateTime("2026-12-24T15:00:00.000Z")).toContain("24/12/2026");
+    expect(formatBrazilDateTime("not-a-date")).toBe("Data não disponível");
   });
 
   it("keeps customer-facing booking status labels in Portuguese", () => {

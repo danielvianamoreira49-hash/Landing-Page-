@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useCustomer } from "./CustomerSession";
-import { requestSchema, brazilToday } from "@/lib/customer";
+import { bookingError, requestSchema, brazilToday } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -202,7 +202,7 @@ export function BookingForm({ services }: { services: Tables<"services">[] }) {
       </div>
       {(error || save.error) && (
         <p role="alert" className="text-sm text-destructive">
-          {error || save.error?.message}
+          {error || (save.error ? bookingError(save.error) : "")}
         </p>
       )}
       <p className="text-xs leading-relaxed text-muted-foreground">

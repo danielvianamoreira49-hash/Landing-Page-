@@ -161,6 +161,14 @@ function AdminPage() {
           </div>
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
+            {isAdmin && (
+              <Link
+                to="/admin-agenda"
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+              >
+                Agenda e reservas
+              </Link>
+            )}
             {userEmail && (
               <button
                 type="button"

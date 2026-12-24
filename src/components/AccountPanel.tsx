@@ -4,7 +4,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomer } from "./CustomerSession";
 import { requestsOptions, displayDate } from "@/lib/bookings";
-import { profileSchema, statusLabels, passwordSchema } from "@/lib/customer";
+import { formatBrazilDateTime, profileSchema, statusLabels, passwordSchema } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -108,7 +108,7 @@ export function AccountPanel() {
                   defaultValue={profile.data.phone}
                 />
               </div>
-              {(error || save.error) && <p role="alert">{error || save.error?.message}</p>}
+              {(error || save.error) && <p role="alert">{error || (save.error ? "Não foi possível salvar seu perfil. Tente novamente." : "")}</p>}
               {save.isSuccess && (
                 <p role="status" className="text-sm">
                   Perfil atualizado.
@@ -220,7 +220,7 @@ export function AccountPanel() {
                   </p>
                 )}
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Atualizado em {new Date(r.status_changed_at).toLocaleString("pt-BR")}
+                  Atualizado em {formatBrazilDateTime(r.status_changed_at)}
                 </p>
               </article>
             ))}

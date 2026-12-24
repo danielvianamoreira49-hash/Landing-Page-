@@ -1,29 +1,63 @@
-# Welcome to your Lovable project
+# FestDecor — Fest e Decor Viana’s – Empress
 
-This project was built with [Lovable](https://lovable.dev).
+Aplicação responsiva para a FestDecor, com catálogo de produtos afiliados da Shopee e solicitação de orçamento para serviços próprios de decoração e pegue e monte em Tamoios, Cabo Frio/RJ.
 
-## Build with Lovable
+## Stack
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- React + TypeScript
+- TanStack Start / Router / Query
+- Tailwind CSS v4 + shadcn/ui
+- Supabase Auth + PostgreSQL + RLS
+- Drizzle migrations
+- Vitest / Testing Library
+- Bun
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Rodar localmente
 
-## Development
+Requer Node.js 22+ e Bun.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install --frozen-lockfile
+cp .env.example .env.local
+# Preencha somente a URL do Supabase e a chave publishable (pública).
+bun run dev
 ```
 
-## Built with
+Comandos de qualidade:
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```bash
+bun run lint
+bun run test
+bun run build
+```
+
+O arquivo `.env.local` não deve ser versionado. A chave `service_role` ou qualquer chave secreta nunca pode ser colocada em `VITE_*` ou código de browser.
+
+## Estrutura atual
+
+- `src/routes/index.tsx`: catálogo público e apresentação da marca.
+- `src/routes/entrar.tsx`: login/cadastro de cliente.
+- `src/routes/auth.callback.tsx`: callback de confirmação e OAuth.
+- `src/routes/reset-password.tsx`: redefinição de senha.
+- `src/routes/reservar.tsx`: pedido de orçamento.
+- `src/routes/minha-conta.tsx`: perfil e solicitações do cliente.
+- `src/routes/admin.tsx`: painel administrativo existente do catálogo.
+- `src/lib/customer.ts`: validação de dados, datas, telefone e autenticação.
+- `src/lib/bookings.ts`: consultas de serviços e solicitações.
+- `drizzle/migrations`: esquema base e regras de perfis, serviços, bloqueios e solicitações.
+
+## Estado de implementação
+
+O projeto foi transferido do Lovable para este repositório de trabalho na branch `festdecor-transfer`. A cópia inclui a base visual, autenticação de clientes, formulários de orçamento e migrations propostas para o backend.
+
+Ainda não tratar como produção até confirmar que as migrations estão aplicadas no backend correto, que todos os provedores de autenticação estão configurados e testados, que o painel administrativo de agenda foi finalizado e que o pipeline de qualidade passa.
+
+Veja [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md) para as etapas de Google, Apple, SMS, e-mail e URLs de callback.
+
+## Segurança e regras de negócio
+
+- O catálogo Shopee é independente dos serviços próprios da FestDecor.
+- Pedidos de orçamento começam pendentes e só a FestDecor pode confirmar.
+- Não há checkout nem cobrança online nesta versão.
+- RLS no banco é a autoridade final para dados de clientes e painel administrativo.
+- Nenhum segredo, chave privada ou `service_role` pertence ao repositório.

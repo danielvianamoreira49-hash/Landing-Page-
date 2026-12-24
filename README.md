@@ -51,6 +51,8 @@ O arquivo .env.local não deve ser versionado. Segredos ficam somente em variáv
 
 ## Migração para Supabase independente
 
+**Situação atual:** a organização Supabase Free já tem dois projetos ativos e não aceita um terceiro projeto gratuito. Não pause nem reutilize os outros projetos. A opção Pro na organização atual foi estimada em aproximadamente US$ 45/mês para três projetos ativos no compute Micro; requer aprovação de faturamento antes de continuar. Veja [roadmap.md](./roadmap.md).
+
 A aplicação está preparada para conectar a um projeto Supabase independente. A infraestrutura anterior não é usada pelo novo código. Nenhum banco de produção foi alterado nem copiado automaticamente.
 
 A migração do banco precisa ser feita em etapas porque a migration inicial cria o primeiro administrador. Consulte AUTH_PROVIDER_SETUP.md e BACKEND_AUDIT.md antes de apontar o domínio para o novo backend.

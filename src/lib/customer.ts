@@ -99,6 +99,25 @@ export function authError(
   return "Não foi possível entrar. Tente novamente ou use outro método.";
 }
 
+export type OccupiedTimeSlot = {
+  blocked: boolean;
+  start_time: string | null;
+  end_time: string | null;
+};
+
+export function overlapsOccupiedTime(
+  requestedStart: string,
+  requestedEnd: string,
+  slots: OccupiedTimeSlot[],
+): boolean {
+  return slots.some((slot) => {
+    if (slot.blocked || !slot.start_time || !slot.end_time) return false;
+    const occupiedStart = slot.start_time.slice(0, 5);
+    const occupiedEnd = slot.end_time.slice(0, 5);
+    return occupiedStart < requestedEnd && occupiedEnd > requestedStart;
+  });
+}
+
 export function bookingError(error: { message: string; code?: string | undefined }): string {
   if (/data bloqueada|date blocked/i.test(error.message)) {
     return "Essa data está indisponível. Escolha outra data.";

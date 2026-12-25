@@ -1,6 +1,6 @@
 # FestDecor — estado da migração para Neon Free
 
-Atualizado em 25/12/2026. A branch de trabalho do repositório é `festdecor-transfer`; a PR #1 continua em rascunho, sem merge.
+Atualizado em 24/12/2026. A branch de trabalho do repositório é `festdecor-transfer`; a PR #1 continua em rascunho, sem merge.
 
 ## Infraestrutura Neon provisionada
 
@@ -52,6 +52,10 @@ Na última verificação, a branch de prévia tinha 0 papéis admin, 0 produtos,
 - O repositório GitHub ainda não está vinculado ao projeto Netlify; não há deploys.
 - A integração Netlify não oferece operação de conexão Git; o vínculo precisa ser feito no painel.
 - A produção permanece separada e não foi publicada.
+
+## Validação de código
+
+O CI #241 (`51694982920`) passou em Prettier, ESLint, testes unitários e build de produção. Isso valida compilação e testes automatizados, mas não substitui o teste ponta a ponta no navegador.
 
 ## Pendências antes de produção
 

@@ -1,47 +1,50 @@
 # Validação técnica — FestDecor
 
-Última execução completa aprovada: **24/12/2026**
+Atualizado em 25/12/2026.
 
-Commit validado: `2ee8b4d2c80f8995ec7862561a20a84601a5e103`
+## CI
 
-[GitHub Actions — execução #126](https://github.com/danielvianamoreira49-hash/Landing-Page-/actions/runs/51649946179)
+A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. Os runs #202, #210 e #217 concluíram com sucesso em versões anteriores da migração. O run #236 está validando as últimas mudanças de autenticação, armazenamento e limpeza de integrações antigas.
 
-## Resultado
+O pipeline executa:
+- Instalação de dependências com Bun.
+- Prettier (aplicação e checagem).
+- ESLint.
+- Vitest.
+- Build de produção com adapter Netlify TanStack Start.
+- Atualização automática de formatação/lockfile na branch de prévia.
 
-- Instalação reproduzível via Bun (`bun install --frozen-lockfile`): aprovada.
-- Prettier (`bun run format:check`): aprovado.
-- ESLint: 0 erros e 8 avisos não bloqueantes de React Fast Refresh.
-- Vitest: 4 arquivos e 27 testes aprovados.
-- Build de produção: cliente, SSR e Nitro (preset Node) aprovados.
+## O que foi migrado
 
-## Cobertura dos testes
+- Cliente do app para `@neon/neon-js/supabase`.
+- Neon Managed Better Auth para cadastro/login por e-mail e senha, Magic Link e recuperação por OTP.
+- Cookies cross-origin para sessão Neon.
+- Data API como backend PostgREST.
+- SQL próprio Neon com sete tabelas e RLS.
+- Verificação de papel administrativo sem promoção automática de visitante.
+- Upload e remoção de imagens por URLs assinadas geradas no servidor Neon.
+- Adapter TanStack Start para Netlify e configuração `netlify.toml`.
 
-- Normalização de telefone para E.164 e validação de OTP SMS com seis dígitos.
-- Datas/horários válidos, limites de convidados e telefone/e-mail obrigatórios.
-- Detecção de sobreposição e permissão de horários adjacentes.
-- Mensagens de erro de reserva sem expor detalhes internos do banco.
-- Fuso horário de São Paulo e rótulos de status em português.
-- Caminhos seguros de retorno pós-login.
-- Interface de cadastro com consentimento de termos, login social direto via Supabase, SMS OTP e login por e-mail/senha.
+## Estado do banco de prévia
 
-## Refatoração sem dependência do construtor anterior
+- Sete tabelas de aplicação criadas.
+- RLS habilitada em todas as sete.
+- Data API ativa com Neon Auth.
+- Bucket `product-images` público para leitura e bucket `uploads` privado preservado.
+- Função Neon `festdecorimages` com deployment ativo #4.
+- Contagens verificadas: zero admin, zero produtos, zero serviços e zero solicitações. Nenhum dado de origem foi importado.
 
-- OAuth social usa `supabase.auth.signInWithOAuth` diretamente.
-- Sessões usam `localStorage` padrão no navegador; SSR não tenta persistir sessão no servidor.
-- Removidos pacotes de autenticação/build, storage de preview, telemetria e metadados exclusivos da plataforma anterior.
-- Vite + TanStack Start + Nitro constroem para Node; `vercel.json` registra o framework.
-- `.env.example` usa variáveis genéricas de Supabase e não contém valores reais.
+## Testes ainda não realizados
 
-## Limites de validação
+- Teste ponta a ponta com autenticação real e restauração de sessão.
+- Teste do upload/exclusão de fotos no navegador.
+- Teste de isolamento entre duas contas.
+- Teste visual de todas as rotas no Deploy Preview Netlify.
+- Teste da agenda com serviço real, bloqueio de data e sobreposição de horários.
+- Concessão e validação do acesso admin da responsável.
 
-- CI compila/testa código, mas não substitui teste visual em navegador ou teste ponta a ponta com usuários reais.
-- Um projeto Supabase independente ainda precisa ser criado e configurado; nenhum banco foi criado ou alterado nesta refatoração.
-- Nenhuma conta, reserva, serviço ou produto do backend anterior foi migrado.
-- A migration `0002_confirmed_booking_exclusion` ainda precisa ser aplicada e confirmada no novo banco.
-- SMTP, Google, Apple e SMS precisam de credenciais reais e testes nos respectivos provedores.
-- O isolamento entre duas contas reais ainda precisa ser verificado no novo backend.
-- Vercel ainda não está conectado e o domínio não foi publicado por esta branch.
+## Restrições atuais
 
-## Próximos passos
+O projeto Netlify `festdecor-vianas` existe, mas não está conectado ao repositório GitHub e não possui deploy. A integração Netlify não expõe uma ação para vincular o repositório; é necessário realizar o vínculo no painel. A configuração `netlify.toml` já contém build, adapter e URLs públicas Neon.
 
-Consulte [AUTH_PROVIDER_SETUP.md](./AUTH_PROVIDER_SETUP.md) para a sequência de criação do banco, migrations, callbacks e provedores. A auditoria histórica do backend antigo foi preservada e identificada como tal em [BACKEND_AUDIT.md](./BACKEND_AUDIT.md).
+Nenhuma migração foi feita para a branch Neon `production`. Nenhum deploy foi feito. O site atualmente publicado e os outros projetos Supabase permanecem intactos. Nenhum plano pago ou add-on foi contratado.

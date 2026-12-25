@@ -35,8 +35,6 @@ describe("customer authentication interface", () => {
     });
     mocks.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
     mocks.auth.signInWithOtp.mockResolvedValue({ data: {}, error: null });
-    mocks.auth.verifyOtp.mockResolvedValue({ data: {}, error: null });
-    
     mocks.auth.getUser.mockResolvedValue({ data: { user: { id: "customer-1" } } });
   });
 

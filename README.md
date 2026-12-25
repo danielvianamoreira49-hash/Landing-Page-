@@ -71,6 +71,6 @@ Não versione `.env.local`.
 
 ## Validação
 
-- CI #241: Prettier, ESLint, testes unitários e build de produção passaram (run `51694982920`).
+- CI #249: Prettier, ESLint, testes unitários e build de produção passaram (run `51695246827`).
 - A validação ponta a ponta da autenticação, do fluxo de upload e do Deploy Preview Netlify ainda não foi realizada.
 - O site originalmente publicado e os demais projetos Supabase permanecem intocados.

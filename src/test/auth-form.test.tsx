@@ -143,7 +143,9 @@ describe("customer authentication interface", () => {
       });
     });
     expect(
-      await screen.findByText("Enviamos um código de recuperação. Digite-o abaixo com sua nova senha."),
+      await screen.findByText(
+        "Enviamos um código de recuperação. Digite-o abaixo com sua nova senha.",
+      ),
     ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Código enviado por e-mail"), {
@@ -164,7 +166,9 @@ describe("customer authentication interface", () => {
         password: "senha-nova-123",
       });
     });
-    expect(await screen.findByText("Senha redefinida. Entre com sua nova senha.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Senha redefinida. Entre com sua nova senha."),
+    ).toBeInTheDocument();
   });
 
   it("signs in with email and password without the signup consent flow", async () => {

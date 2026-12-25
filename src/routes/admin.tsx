@@ -165,7 +165,9 @@ function AdminPage() {
           <div className="card-asymmetric mx-auto max-w-md border border-border bg-card p-6 shadow-xs">
             <h1 className="text-2xl font-bold text-primary">Entrar no Painel</h1>
             <p className="mt-1 text-xs text-muted-foreground">
-              Acesso restrito à conta de administrador da FestDecor. Crie primeiro uma conta de cliente na página de acesso; a permissão administrativa é concedida separadamente pela responsável.
+              Acesso restrito à conta de administrador da FestDecor. Crie primeiro uma conta de
+              cliente na página de acesso; a permissão administrativa é concedida separadamente pela
+              responsável.
             </p>
             <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
               <div>

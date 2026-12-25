@@ -83,9 +83,7 @@ describe("customer authentication interface", () => {
       });
     });
     expect(
-      await screen.findByText(
-        "Cadastro iniciado. Confira seu e-mail para concluir a confirmação.",
-      ),
+      await screen.findByText("Cadastro iniciado. Confira seu e-mail para concluir a confirmação."),
     ).toBeInTheDocument();
   });
 

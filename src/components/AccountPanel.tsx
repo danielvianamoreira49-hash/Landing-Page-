@@ -131,7 +131,8 @@ export function AccountPanel() {
         </section>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Para trocar uma senha esquecida, use a opção “Recuperar senha” na tela de acesso.
-        </p>        <p className="text-xs leading-relaxed text-muted-foreground">
+        </p>{" "}
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Identidades não são vinculadas por este site apenas por e-mail coincidente. Use sempre o
           método associado à sua conta.
         </p>

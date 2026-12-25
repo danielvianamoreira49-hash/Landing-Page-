@@ -56,7 +56,9 @@ export function AuthForm({
         });
         if (authFailure) throw authFailure;
         if (data.user?.identities?.length === 0) {
-          setMessage("Se você já possui conta, entre ou recupere sua senha. Caso contrário, verifique seu e-mail.");
+          setMessage(
+            "Se você já possui conta, entre ou recupere sua senha. Caso contrário, verifique seu e-mail.",
+          );
         } else if (!data.session) {
           setMessage("Cadastro iniciado. Confira seu e-mail para concluir a confirmação.");
         } else {
@@ -203,11 +205,14 @@ export function AuthForm({
         disabled={busy || !acceptedTerms}
         onClick={() => void signInWithGoogle()}
       >
-        <span aria-hidden="true" className="mr-2 font-bold">G</span>
+        <span aria-hidden="true" className="mr-2 font-bold">
+          G
+        </span>
         Continuar com Google
       </Button>
       <p className="mt-2 text-xs text-muted-foreground">
-        O login Google está em configuração de testes; a ativação pública exige credenciais próprias.
+        O login Google está em configuração de testes; a ativação pública exige credenciais
+        próprias.
       </p>
 
       <div className="my-5 border-t" />
@@ -308,15 +313,24 @@ export function AuthForm({
           </>
         )}
 
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {message && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{message}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p role="status" className="rounded-lg bg-muted p-3 text-sm">
+            {message}
+          </p>
+        )}
 
         <Button
           className="h-11 w-full"
           disabled={
             busy ||
             (mode === "signup" && !acceptedTerms) ||
-            (cooldown > 0 && (mode === "magic" || mode === "signup" || (mode === "reset" && !resetSent)))
+            (cooldown > 0 &&
+              (mode === "magic" || mode === "signup" || (mode === "reset" && !resetSent)))
           }
         >
           {busy

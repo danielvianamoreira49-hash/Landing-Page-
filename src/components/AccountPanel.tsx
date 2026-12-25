@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/neon/client";
 import { useCustomer } from "./CustomerSession";
 import { requestsOptions, displayDate } from "@/lib/bookings";
 import { formatBrazilDateTime, profileSchema, statusLabels } from "@/lib/customer";

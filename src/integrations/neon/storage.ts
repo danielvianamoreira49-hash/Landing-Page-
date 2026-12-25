@@ -8,9 +8,9 @@ const PUBLIC_STORAGE_URL =
   "https://br-dry-grass-bl6ova1a.storage.c-17.us-east-1.aws.neon.tech/product-images";
 
 async function getAccessToken(): Promise<string> {
-  const { data, error } = await neonAuth.token();
+  const { data, error } = await neonAuth.getSession();
   if (error) throw new Error(error.message);
-  const token = data?.token;
+  const token = data?.session?.token;
   if (!token) throw new Error("Entre novamente para gerenciar as imagens.");
   return token;
 }

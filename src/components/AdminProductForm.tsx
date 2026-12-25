@@ -58,7 +58,6 @@ export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProduc
 
       if (imageFile) {
         const jpegBlob = await processProductImage(imageFile);
-        const newPath = `${crypto.randomUUID()}.jpg`;
         const storedKey = await uploadProductImage(jpegBlob, "image/jpeg");
         if (editing?.image_path) await deleteProductImage(editing.image_path);
         imagePath = storedKey;

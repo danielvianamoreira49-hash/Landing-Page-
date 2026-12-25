@@ -1,73 +1,76 @@
 # FestDecor — Fest e Decor Viana’s – Empress
 
-Aplicação responsiva de catálogo e pedidos de orçamento para a FestDecor, em Tamoios,
-Cabo Frio/RJ.
+Aplicação responsiva de catálogo e pedidos de orçamento para a FestDecor, em Tamoios, Cabo Frio/RJ.
 
-## Código atual
+## Stack
 
-- React e TypeScript.
-- TanStack Start, Router e Query.
-- Vite, Nitro e Tailwind CSS.
-- Supabase Auth, PostgreSQL e RLS (ainda usados pelo código).
-- Drizzle, Vitest e Testing Library.
-- Bun para instalação e scripts.
+- React + TypeScript
+- TanStack Start, Router e Query
+- Vite + Netlify TanStack Start adapter
+- Tailwind CSS
+- Neon Managed Better Auth + Neon Data API + PostgreSQL + RLS
+- Neon Object Storage para fotos do catálogo
+- Vitest / Testing Library
+- Bun
 
-## Migração para Neon Free
+## Estado atual
 
-A infraestrutura de prévia já foi provisionada na Neon:
+A migração de código para Neon foi realizada na branch `festdecor-transfer`. O projeto Neon Free `FestDecor` tem uma branch isolada `festdecor-preview` com autenticação, Data API e tabelas da aplicação.
 
-- Projeto Free `FestDecor`, PostgreSQL 18, região AWS us-east-1.
-- Branch isolada `festdecor-preview`.
-- Neon Managed Better Auth ativo na prévia.
-- Neon Data API ativa com autenticação Neon Auth.
-- Magic Link ativo e origens de prévia autorizadas.
-- Bucket `product-images` público para leitura.
+As tabelas de aplicação foram criadas na branch de prévia: catálogo, perfis, serviços, bloqueios, solicitações, histórico e papéis. As sete tabelas estão com RLS habilitada. A regra de reservas confirmadas sobrepostas é aplicada pelo banco.
 
-A branch padrão do banco, chamada `production`, não foi alterada.
+O fluxo de autenticação do app usa Neon Managed Better Auth: e-mail/senha, magic link e recuperação por código de e-mail. SMS foi removido da migração. Google compartilhado serve apenas para testes; produção exige credenciais próprias. Hashes de senha de contas Supabase não são portáveis e nenhuma conta antiga foi importada.
 
-Um projeto Netlify Free separado, `festdecor-vianas`, também foi criado.
-O projeto ainda não está vinculado ao repositório GitHub e não tem deploy.
-A integração retornou HTTP 403 ao tentar gravar variáveis de ambiente.
+O bucket `product-images` e uma função Neon para gerar URLs de upload/exclusão foram criados na branch de prévia. A função exige uma sessão de administrador e não expõe credenciais S3 ao navegador. O envio por navegador ainda precisa de teste real na prévia Netlify.
 
-**Atenção:** o código ainda usa Supabase. As tabelas de aplicação ainda não foram
-criadas na Neon, e a migração de autenticação, banco, RLS e imagens não foi concluída.
-O site publicado e os outros projetos Supabase permanecem intactos.
+## Hospedagem
 
-Consulte [NEON_MIGRATION.md](./NEON_MIGRATION.md) para o estado e as próximas etapas.
+O projeto Netlify Free separado `festdecor-vianas` foi criado. O repositório ainda não está vinculado ao projeto e nenhum deploy foi iniciado. A configuração de build está versionada em `netlify.toml`; as URLs públicas do Neon são configuradas no contexto de build, sem segredos.
 
-## Rodar o código atual
+Para concluir a conexão, no painel Netlify abra **Project configuration → Build & deploy → Continuous deployment → Link repository** e selecione `danielvianamoreira49-hash/Landing-Page-`. Mantenha `main` como produção; a branch `festdecor-transfer` será usada em prévia/PR. Não publique em produção nesta fase.
 
-Requer Node.js 22+ e Bun. Até a migração terminar, este branch ainda usa
-as variáveis de Supabase listadas em `.env.example`.
+## Banco e migrations
+
+- SQL reproduzível Neon: `database/neon/0001_festdecor_schema.sql`.
+- Migrations antigas de `drizzle/migrations` são Supabase-specific e devem ser tratadas apenas como histórico; não as aplique à Neon.
+- `drizzle.config.ts` aponta para `NEON_DATABASE_URL` e um diretório separado para futuras migrations Neon.
+
+## Primeiro acesso administrativo
+
+O cadastro público cria somente clientes. Nenhum usuário foi promovido automaticamente a administrador. A responsável pela FestDecor deve criar a própria conta de cliente primeiro; depois a role `admin` será concedida manualmente à conta verificada. Não use o primeiro visitante como administrador.
+
+Ainda não há produtos, serviços ou reservas copiados/seedados na Neon. O catálogo e agenda precisam ser cadastrados pela responsável no painel depois que a conta admin estiver pronta.
+
+## Desenvolvimento
+
+Requer Node.js 22+ e Bun.
 
 1. Copie `.env.example` para `.env.local`.
-2. Configure apenas um ambiente de desenvolvimento autorizado.
-3. Nunca exponha segredos em variáveis `VITE_*` ou no navegador.
+2. Preencha os endpoints públicos Neon para o ambiente local.
+3. Use `NEON_DATABASE_URL` somente para execução de migrations administrativas; nunca o exponha com prefixo `VITE_`.
 
 Comandos:
 
-- `bun install --frozen-lockfile`
+- `bun install`
 - `bun run dev`
 - `bun run format:check`
 - `bun run lint`
 - `bun run test`
 - `bun run build`
-- `bun start`
 
-Não versione o arquivo `.env.local`.
+Não versione `.env.local`.
 
-## Rotas principais
+## Regras de negócio e segurança
 
-- `src/routes/index.tsx`: catálogo e apresentação da marca.
-- `src/routes/entrar.tsx`: acesso e cadastro de clientes.
-- `src/routes/reservar.tsx`: solicitação de orçamento.
-- `src/routes/minha-conta.tsx`: perfil e histórico.
-- `src/routes/admin.tsx`: painel administrativo.
-- `src/routes/privacidade.tsx` e `src/routes/termos.tsx`: páginas legais.
-
-## Regras de negócio
-
-- Pedidos começam pendentes e só a FestDecor pode confirmá-los.
+- Pedidos de orçamento começam pendentes e só a FestDecor pode confirmar.
 - Não há checkout nem cobrança online.
-- RLS deve controlar dados de clientes e ações administrativas.
-- Não publique nem altere o domínio antes da migração e dos testes.
+- Clientes consultam somente o próprio perfil e solicitações.
+- Somente admin gerencia produtos, serviços, bloqueios e status.
+- Datas bloqueadas e horários confirmados sobrepostos são recusados pelo banco.
+- Nenhuma credencial privilegiada deve aparecer no frontend ou no GitHub.
+
+## Validação
+
+- CI #202: formatação, lint, testes e build passaram.
+- A validação HTTP da autenticação, fluxo de upload e deploy preview Netlify ainda não foi realizada.
+- O site originalmente publicado e os demais projetos Supabase permanecem intocados.

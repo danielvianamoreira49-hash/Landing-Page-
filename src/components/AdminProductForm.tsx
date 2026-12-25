@@ -53,14 +53,16 @@ export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProduc
 
   async function persistProduct(parsed: ParsedProductForm) {
     setSaving(true);
+    let uploadedKey: string | null = null;
+    const previousImagePath = editing?.image_path ?? null;
+
     try {
-      let imagePath = editing?.image_path ?? null;
+      let imagePath = previousImagePath;
 
       if (imageFile) {
         const jpegBlob = await processProductImage(imageFile);
-        const storedKey = await uploadProductImage(jpegBlob, "image/jpeg");
-        if (editing?.image_path) await deleteProductImage(editing.image_path);
-        imagePath = storedKey;
+        uploadedKey = await uploadProductImage(jpegBlob, "image/jpeg");
+        imagePath = uploadedKey;
       }
 
       const payload = {
@@ -76,15 +78,29 @@ export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProduc
       if (editing) {
         const { error } = await supabase.from("products").update(payload).eq("id", editing.id);
         if (error) throw new Error(error.message);
-        toast.success("Produto atualizado com sucesso!");
       } else {
         const { error } = await supabase.from("products").insert(payload);
         if (error) throw new Error(error.message);
-        toast.success("Produto cadastrado com sucesso!");
       }
 
+      if (uploadedKey && previousImagePath && previousImagePath !== uploadedKey) {
+        try {
+          await deleteProductImage(previousImagePath);
+        } catch (cleanupError) {
+          console.warn("[FestDecor] Could not remove the previous product image:", cleanupError);
+        }
+      }
+
+      toast.success(editing ? "Produto atualizado com sucesso!" : "Produto cadastrado com sucesso!");
       onSaved();
     } catch (err) {
+      if (uploadedKey) {
+        try {
+          await deleteProductImage(uploadedKey);
+        } catch (cleanupError) {
+          console.warn("[FestDecor] Could not remove an unused product image:", cleanupError);
+        }
+      }
       toast.error(err instanceof Error ? err.message : "Erro ao salvar produto.");
     } finally {
       setSaving(false);

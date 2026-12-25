@@ -1,44 +1,53 @@
 # Auditoria do backend FestDecor
 
-Auditoria read-only realizada em 24/12/2026 no banco conectado ao projeto Lovable **Festdecor Vianas**. Nenhum registro existente foi alterado.
+Atualizado em 24/12/2026. Este documento diferencia a auditoria histórica do backend de origem e o estado real da nova branch Neon de prévia.
 
-## O que foi confirmado
+## Auditoria histórica do backend de origem
 
-- Banco Lovable Cloud / PostgreSQL habilitado.
-- Tabelas públicas encontradas: `products`, `user_roles`, `profiles`, `services`, `date_blocks`, `booking_requests` e `booking_status_history`.
-- O banco tinha 1 usuário autenticado e 1 administrador na consulta de contagem.
-- A tabela de produtos estava vazia (0 itens).
-- RLS habilitado com políticas de cliente e administrador nas tabelas consultadas.
-- O gatilho de criação automática de perfil está ativo em `auth.users`.
-- Gatilhos de validação de reserva, histórico de status e bloqueio de datas estão ativos.
-- Não havia gatilhos `trg_prevent_signup_if_admin_exists` nem `trg_assign_first_admin_role` ativos. Portanto, o gatilho antigo de bloqueio de cadastro após o primeiro administrador já não estava bloqueando novos clientes.
-- `calendar_availability` expõe apenas datas/horários bloqueados ou confirmados, sem nomes, telefones ou dados de clientes.
+A leitura anterior do projeto Lovable/Festdecor Vianas encontrou as tabelas de catálogo, perfis, serviços, bloqueios e solicitações. Naquela leitura havia um usuário autenticado e um administrador; a tabela de produtos estava vazia. Essa consulta foi somente leitura.
 
-## Políticas e regras observadas
+Esse registro histórico não é prova de que os dados foram migrados. Nenhuma conta, senha, produto, serviço, reserva ou imagem do backend de origem foi importada para a Neon. Hashes de senha do provedor anterior não são compatíveis com Neon Managed Better Auth.
 
-- Clientes podem consultar seu próprio perfil e atualizar seus dados.
-- Clientes podem inserir pedidos pendentes e consultar somente pedidos próprios.
-- Apenas administradores podem atualizar pedidos, alterar serviços/itens, gerenciar datas bloqueadas e escrever no catálogo.
-- Histórico de pedidos segue as permissões de leitura do pedido relacionado.
-- O trigger `validate_booking_request` valida data, serviço ativo, bloqueios e sobreposição com horários já confirmados; usa lock transacional para serializar alterações do calendário.
-- O trigger `audit_booking_status` registra alterações de estado.
+## Estado verificado na Neon
 
-## Limites da auditoria
+Projeto Neon Free `FestDecor`, branch isolada `festdecor-preview`:
 
-- A consulta de dados de migração e a confirmação da constraint de exclusão da migration `0002_confirmed_booking_exclusion` não foram concluídas porque o limite de consultas do plano gratuito do Lovable foi atingido. A validação de conflito também existe no trigger `validate_booking_request`, mas a constraint adicional `confirmed_bookings_no_overlap` não deve ser marcada como confirmada até a leitura da tabela de migrações/constraints.
-- Não foram criados usuários de teste nem pedidos fictícios no banco de produção.
-- Não foram executados testes de tentativa de acesso com uma segunda conta real.
-- Não foi possível obter permissão ao mesmo projeto pelo conector independente do Supabase; as leituras foram feitas somente pela conexão de banco do próprio projeto Lovable.
-- O código e as migrations estão no GitHub, mas este documento não afirma que o branch já esteja publicado no domínio.
+- Tabelas `user_roles`, `profiles`, `products`, `services`, `date_blocks`, `booking_requests` e `booking_status_history` criadas.
+- RLS habilitada nas sete tabelas.
+- Políticas de leitura pública limitadas ao catálogo de produtos e serviços ativos.
+- Clientes podem consultar somente o próprio perfil e as próprias solicitações.
+- Escrita administrativa é controlada pela role `admin`.
+- O primeiro usuário não é promovido automaticamente.
+- Funções de validação de agenda, auditoria de status e disponibilidade criadas.
+- Constraint de exclusão impede sobreposição entre reservas confirmadas.
+- Data API ativa e vinculada ao Neon Managed Better Auth.
+- Bucket `product-images` público para leitura e bucket `uploads` privado preservado.
+- Função Neon `festdecorimages` tem implantação ativa concluída (deployment #4). O fluxo HTTP de assinatura e upload ainda não foi validado em navegador.
 
-## Verificações necessárias antes de liberar
+Contagens verificadas na prévia na última auditoria: 0 papéis admin, 0 produtos, 0 serviços e 0 reservas. Nenhuma conta de aplicação foi criada para o usuário.
 
-1. Confirmar a migration `0002_confirmed_booking_exclusion` no banco.
-2. Testar cadastro de novo cliente com e-mail/telefone e confirmar que ele não recebe papel `admin`.
-3. Testar acesso cruzado: Cliente A não pode ler nem alterar dados do Cliente B.
-4. Testar login social e SMS com credenciais reais, limites e callbacks.
-5. Confirmar SMTP e teste real de e-mail de confirmação/recuperação.
-6. Criar serviços e kits reais no painel antes de anunciar reservas online.
-7. Validar o site publicado em desktop e celular antes da troca de produção.
+## Regras de segurança
 
-**Resultado:** a base principal de dados e as políticas de acesso estão presentes; o administrador existente foi preservado. A aprovação final de produção permanece condicionada às verificações acima.
+- Cadastro público cria clientes; não concede acesso administrativo.
+- A role `admin` deve ser concedida manualmente à conta da responsável, após ela criar e verificar sua conta.
+- O roteiro `database/neon/0002_grant_initial_admin_TEMPLATE.sql` contém um modelo de concessão manual; precisa receber o e-mail verificado correto antes da execução.
+- Clientes não podem alterar catálogo, serviços, bloqueios ou status de solicitações.
+- Solicitações começam pendentes e não equivalem a reservas confirmadas ou pagamentos.
+- Datas bloqueadas e conflitos de horários confirmados são recusados no banco.
+- Credenciais S3 são injetadas no runtime da função Neon; não devem ser incluídas no frontend, no GitHub ou em variáveis `VITE_*`.
+
+## Validação ainda pendente
+
+- Teste real de cadastro, login, magic link, recuperação por OTP e restauração da sessão.
+- Teste com duas contas para confirmar isolamento entre clientes.
+- Teste HTTP do upload/exclusão de fotos na função Neon.
+- Teste visual e funcional do Deploy Preview Netlify.
+- Criação da conta da responsável, verificação de identidade e concessão manual de admin.
+- Cadastro ou migração dos dados reais do catálogo e serviços.
+- Configuração de SMTP próprio, OAuth próprio e verificação de e-mail antes de produção.
+
+## Hospedagem e publicação
+
+O projeto Netlify Free `festdecor-vianas` foi criado, mas o repositório GitHub ainda não está vinculado e não há deploys. A integração Netlify disponível nesta sessão não expõe uma operação de conexão de repositório. O vínculo precisa ser concluído no painel Netlify. O site atual e os outros projetos Supabase foram preservados sem alterações.
+
+**Resultado:** backend Neon de prévia criado e protegido por RLS; CI de código está sendo validado. Não declarar produção pronta até concluir os testes acima.

@@ -1,7 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachNeonAuth } from "@/integrations/supabase/auth-attacher";
+import { attachNeonAuth } from "@/integrations/neon/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {

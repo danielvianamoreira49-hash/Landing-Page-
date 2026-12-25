@@ -4,7 +4,7 @@ Atualizado em 24/12/2026.
 
 ## CI
 
-A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. O CI #241 (`51694982920`) concluiu com sucesso: instalação, Prettier, ESLint, testes unitários, build de produção e atualização automática de formatação/lockfile.
+A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. O CI #249 (`51695246827`) concluiu com sucesso: instalação, Prettier, ESLint, testes unitários, build de produção e atualização automática de formatação/lockfile.
 
 O pipeline executa:
 

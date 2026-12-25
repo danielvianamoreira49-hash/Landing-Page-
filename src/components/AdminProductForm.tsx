@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/neon/client";
+import { deleteProductImage, uploadProductImage } from "@/integrations/neon/storage";
 import {
   isShopeeDomain,
   processProductImage,
@@ -58,18 +59,9 @@ export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProduc
       if (imageFile) {
         const jpegBlob = await processProductImage(imageFile);
         const newPath = `${crypto.randomUUID()}.jpg`;
-        const { error: uploadError } = await supabase.storage
-          .from("product-images")
-          .upload(newPath, jpegBlob, { contentType: "image/jpeg", upsert: false });
-
-        if (uploadError) {
-          throw new Error(`Erro ao enviar foto: ${uploadError.message}`);
-        }
-
-        if (editing?.image_path) {
-          await supabase.storage.from("product-images").remove([editing.image_path]);
-        }
-        imagePath = newPath;
+        const storedKey = await uploadProductImage(jpegBlob, "image/jpeg");
+        if (editing?.image_path) await deleteProductImage(editing.image_path);
+        imagePath = storedKey;
       }
 
       const payload = {

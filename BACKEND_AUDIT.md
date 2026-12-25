@@ -1,6 +1,6 @@
 # Auditoria do backend FestDecor
 
-Atualizado em 25/12/2026. Este documento diferencia a auditoria histórica do backend de origem e o estado real da nova branch Neon de prévia.
+Atualizado em 24/12/2026. Este documento diferencia a auditoria histórica do backend de origem e o estado real da nova branch Neon de prévia.
 
 ## Auditoria histórica do backend de origem
 

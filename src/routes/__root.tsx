@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import type { CustomerUser } from "@/integrations/neon/types";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/neon/client";
 import { CustomerSessionProvider } from "@/components/CustomerSession";
 
 import appCss from "../styles.css?url";

@@ -6,11 +6,13 @@ const mocks = vi.hoisted(() => ({
   auth: {
     signUp: vi.fn(),
     signInWithPassword: vi.fn(),
-    signInWithOtp: vi.fn(),
-    verifyOtp: vi.fn(),
-    resetPasswordForEmail: vi.fn(),
     getUser: vi.fn(),
     signInWithOAuth: vi.fn(),
+  },
+  neonAuth: {
+    signIn: { magicLink: vi.fn() },
+    forgetPassword: { emailOtp: vi.fn() },
+    emailOtp: { resetPassword: vi.fn() },
   },
 }));
 
@@ -20,7 +22,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/integrations/neon/client", () => ({
   supabase: { auth: mocks.auth },
-  neonAuth: { forgetPassword: { emailOtp: vi.fn() }, emailOtp: { resetPassword: vi.fn() } },
+  neonAuth: mocks.neonAuth,
 }));
 
 import { AuthForm } from "@/components/AuthForm";
@@ -34,8 +36,11 @@ describe("customer authentication interface", () => {
       error: null,
     });
     mocks.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
-    mocks.auth.signInWithOtp.mockResolvedValue({ data: {}, error: null });
+    mocks.auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null });
     mocks.auth.getUser.mockResolvedValue({ data: { user: { id: "customer-1" } } });
+    mocks.neonAuth.signIn.magicLink.mockResolvedValue({ data: {}, error: null });
+    mocks.neonAuth.forgetPassword.emailOtp.mockResolvedValue({ data: {}, error: null });
+    mocks.neonAuth.emailOtp.resetPassword.mockResolvedValue({ data: {}, error: null });
   });
 
   afterEach(() => {
@@ -87,7 +92,7 @@ describe("customer authentication interface", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps social sign-in disabled until privacy consent is checked", async () => {
+  it("keeps Google sign-in disabled until privacy consent is checked", async () => {
     const { container } = render(<AuthForm />);
     const google = screen.getByRole("button", { name: "Continuar com Google" });
     expect(google).toBeDisabled();
@@ -106,6 +111,60 @@ describe("customer authentication interface", () => {
         },
       });
     });
+  });
+
+  it("sends a Neon Managed Better Auth magic link", async () => {
+    render(<AuthForm returnTo="/reservar" />);
+    fireEvent.click(screen.getByRole("button", { name: "Link por e-mail" }));
+    fireEvent.change(screen.getByLabelText("E-mail"), {
+      target: { value: "cliente@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar link de acesso" }));
+
+    await waitFor(() => {
+      expect(mocks.neonAuth.signIn.magicLink).toHaveBeenCalledWith({
+        email: "cliente@example.com",
+        callbackURL: expect.stringContaining("/auth/callback?next=%2Freservar"),
+      });
+    });
+  });
+
+  it("sends an email OTP and resets the password through Managed Better Auth", async () => {
+    render(<AuthForm />);
+    fireEvent.click(screen.getByRole("button", { name: "Recuperar senha" }));
+    fireEvent.change(screen.getByLabelText("E-mail"), {
+      target: { value: "cliente@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar código de recuperação" }));
+
+    await waitFor(() => {
+      expect(mocks.neonAuth.forgetPassword.emailOtp).toHaveBeenCalledWith({
+        email: "cliente@example.com",
+      });
+    });
+    expect(
+      await screen.findByText("Enviamos um código de recuperação. Digite-o abaixo com sua nova senha."),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Código enviado por e-mail"), {
+      target: { value: "123456" },
+    });
+    fireEvent.change(screen.getByLabelText("Nova senha"), {
+      target: { value: "senha-nova-123" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirmar nova senha"), {
+      target: { value: "senha-nova-123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Redefinir senha" }));
+
+    await waitFor(() => {
+      expect(mocks.neonAuth.emailOtp.resetPassword).toHaveBeenCalledWith({
+        email: "cliente@example.com",
+        otp: "123456",
+        password: "senha-nova-123",
+      });
+    });
+    expect(await screen.findByText("Senha redefinida. Entre com sua nova senha.")).toBeInTheDocument();
   });
 
   it("signs in with email and password without the signup consent flow", async () => {

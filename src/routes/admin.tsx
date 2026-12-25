@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/neon/client";
+import { deleteProductImage } from "@/integrations/neon/storage";
 import { formatBRL } from "@/lib/festdecor";
 import { type ProductItem, productsQueryOptions } from "@/lib/products";
 
@@ -26,12 +27,9 @@ function AdminPage() {
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [hasAdminUser, setHasAdminUser] = useState(true);
-  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submittingAuth, setSubmittingAuth] = useState(false);
-  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
 
   const [editing, setEditing] = useState<ProductItem | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
@@ -40,27 +38,24 @@ function AdminPage() {
   const refreshAuthState = useCallback(async () => {
     setLoadingAuth(true);
     try {
-      const [{ data: userData }, { data: adminExists }] = await Promise.all([
-        supabase.auth.getUser(),
-        supabase.rpc("has_admin_user"),
-      ]);
-      const adminFlag = Boolean(adminExists);
-      setHasAdminUser(adminFlag);
-      if (adminFlag) setAuthMode("login");
-
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
       const user = userData.user;
       if (!user) {
         setUserEmail(null);
         setIsAdmin(false);
         return;
       }
-
       setUserEmail(user.email ?? null);
-      const { data: roleCheck } = await supabase.rpc("has_role", {
+      const { data: roleCheck, error: roleError } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "admin",
       });
+      if (roleError) throw roleError;
       setIsAdmin(Boolean(roleCheck));
+    } catch {
+      setUserEmail(null);
+      setIsAdmin(false);
     } finally {
       setLoadingAuth(false);
     }
@@ -85,33 +80,13 @@ function AdminPage() {
     e.preventDefault();
     setSubmittingAuth(true);
     try {
-      if (authMode === "signup") {
-        if (hasAdminUser) {
-          toast.error("Cadastro bloqueado: já existe um administrador.");
-          return;
-        }
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
-        });
-        if (error) throw new Error(error.message);
-        if (!data.session) {
-          setAwaitingConfirmation(true);
-          toast.success("Conta criada! Confirme seu e-mail para entrar no painel.");
-        } else {
-          toast.success("Conta de administrador criada com sucesso!");
-          await refreshAuthState();
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (error) throw new Error("E-mail ou senha inválidos.");
-        toast.success("Login realizado!");
-        await refreshAuthState();
-      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw new Error("E-mail ou senha inválidos.");
+      toast.success("Login realizado!");
+      await refreshAuthState();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro na autenticação.");
     } finally {
@@ -136,7 +111,7 @@ function AdminPage() {
       const { error } = await supabase.from("products").delete().eq("id", deletingProduct.id);
       if (error) throw new Error(error.message);
       if (deletingProduct.image_path) {
-        await supabase.storage.from("product-images").remove([deletingProduct.image_path]);
+        await deleteProductImage(deletingProduct.image_path);
       }
       if (editing?.id === deletingProduct.id) setEditing(null);
       toast.success("Produto excluído.");
@@ -188,79 +163,46 @@ function AdminPage() {
           <p className="py-12 text-center text-sm text-muted-foreground">Verificando acesso...</p>
         ) : !userEmail ? (
           <div className="card-asymmetric mx-auto max-w-md border border-border bg-card p-6 shadow-xs">
-            <h1 className="text-2xl font-bold text-primary">
-              {authMode === "signup" ? "Primeiro acesso (Admin)" : "Entrar no Painel"}
-            </h1>
+            <h1 className="text-2xl font-bold text-primary">Entrar no Painel</h1>
             <p className="mt-1 text-xs text-muted-foreground">
-              {authMode === "signup"
-                ? "O primeiro cadastro se torna administrador e bloqueia novos cadastros públicos."
-                : "Acesso restrito ao administrador da FestDecor."}
+              Acesso restrito à conta de administrador da FestDecor. Crie primeiro uma conta de cliente na página de acesso; a permissão administrativa é concedida separadamente pela responsável.
             </p>
-
-            {awaitingConfirmation ? (
-              <p className="mt-5 rounded-lg bg-muted p-4 text-sm text-foreground">
-                Enviamos um link de confirmação para o seu e-mail. Confirme sua conta e depois faça
-                login aqui.
-              </p>
-            ) : (
-              <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
-                <div>
-                  <label htmlFor="admin-email" className="mb-1 block text-xs font-semibold">
-                    E-mail
-                  </label>
-                  <input
-                    id="admin-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="admin-password" className="mb-1 block text-xs font-semibold">
-                    Senha
-                  </label>
-                  <input
-                    id="admin-password"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={submittingAuth}
-                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-                >
-                  {submittingAuth
-                    ? "Aguarde..."
-                    : authMode === "signup"
-                      ? "Criar conta de administrador"
-                      : "Entrar"}
-                </button>
-              </form>
-            )}
-
-            {!hasAdminUser && (
-              <div className="mt-4 text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAwaitingConfirmation(false);
-                    setAuthMode(authMode === "login" ? "signup" : "login");
-                  }}
-                  className="text-xs font-medium text-primary underline"
-                >
-                  {authMode === "login"
-                    ? "Primeiro acesso? Criar conta de administrador"
-                    : "Já tenho conta, quero entrar"}
-                </button>
+            <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="admin-email" className="mb-1 block text-xs font-semibold">
+                  E-mail
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
+                />
               </div>
-            )}
+              <div>
+                <label htmlFor="admin-password" className="mb-1 block text-xs font-semibold">
+                  Senha
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingAuth}
+                className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                {submittingAuth ? "Aguarde..." : "Entrar"}
+              </button>
+            </form>
           </div>
         ) : !isAdmin ? (
           <div className="card-asymmetric mx-auto max-w-md border border-border bg-card p-6 text-center">

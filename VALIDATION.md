@@ -1,10 +1,10 @@
 # Validação técnica — FestDecor
 
-Atualizado em 25/12/2026.
+Atualizado em 24/12/2026.
 
 ## CI
 
-A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. Os runs #202, #210 e #217 concluíram com sucesso em versões anteriores da migração. O run #236 está validando as últimas mudanças de autenticação, armazenamento e limpeza de integrações antigas.
+A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. O CI #241 (`51694982920`) concluiu com sucesso: instalação, Prettier, ESLint, testes unitários, build de produção e atualização automática de formatação/lockfile.
 
 O pipeline executa:
 

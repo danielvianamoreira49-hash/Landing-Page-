@@ -7,6 +7,7 @@ Atualizado em 25/12/2026.
 A branch de trabalho é `festdecor-transfer`; a PR #1 permanece Draft e não foi mesclada. Os runs #202, #210 e #217 concluíram com sucesso em versões anteriores da migração. O run #236 está validando as últimas mudanças de autenticação, armazenamento e limpeza de integrações antigas.
 
 O pipeline executa:
+
 - Instalação de dependências com Bun.
 - Prettier (aplicação e checagem).
 - ESLint.

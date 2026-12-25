@@ -5,6 +5,7 @@ Atualizado em 25/12/2026. O site originalmente publicado permanece intacto.
 ## Infraestrutura provisionada
 
 **Neon Free**
+
 - Projeto `FestDecor`, PostgreSQL 18, AWS us-east-1.
 - Branch isolada `festdecor-preview`; a branch padrão `production` não foi alterada.
 - Neon Managed Better Auth ativo, com e-mail/senha e Magic Link.
@@ -14,6 +15,7 @@ Atualizado em 25/12/2026. O site originalmente publicado permanece intacto.
 - Função Neon `festdecorimages` implantada para gerar URLs assinadas de upload/exclusão. A validação do fluxo browser-to-storage ainda depende do deploy preview e teste HTTP.
 
 **Esquema da aplicação**
+
 - Tabelas `user_roles`, `profiles`, `products`, `services`, `date_blocks`, `booking_requests` e `booking_status_history` criadas na branch de prévia.
 - RLS habilitada nas sete tabelas.
 - Funções, triggers, índices e constraint de exclusão de horários confirmados criados.
@@ -22,6 +24,7 @@ Atualizado em 25/12/2026. O site originalmente publicado permanece intacto.
 - Nenhuma role admin foi concedida.
 
 **Netlify Free**
+
 - Projeto separado `festdecor-vianas` criado.
 - SSO de equipe aplicado somente a previews.
 - `netlify.toml` e adapter TanStack Start adicionados ao repositório.

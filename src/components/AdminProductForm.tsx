@@ -91,7 +91,9 @@ export function AdminProductForm({ editing, onSaved, onCancelEdit }: AdminProduc
         }
       }
 
-      toast.success(editing ? "Produto atualizado com sucesso!" : "Produto cadastrado com sucesso!");
+      toast.success(
+        editing ? "Produto atualizado com sucesso!" : "Produto cadastrado com sucesso!",
+      );
       onSaved();
     } catch (err) {
       if (uploadedKey) {

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/neon/client";
 import { safeReturnPath, authError } from "@/lib/customer";
 import { CustomerShell } from "@/components/CustomerShell";
 export const Route = createFileRoute("/auth/callback")({

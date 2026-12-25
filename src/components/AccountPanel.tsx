@@ -4,7 +4,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomer } from "./CustomerSession";
 import { requestsOptions, displayDate } from "@/lib/bookings";
-import { formatBrazilDateTime, profileSchema, statusLabels, passwordSchema } from "@/lib/customer";
+import { formatBrazilDateTime, profileSchema, statusLabels } from "@/lib/customer";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -21,9 +21,16 @@ export function AccountPanel() {
         .from("profiles")
         .select("*")
         .eq("id", user!.id)
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      return data;
+      if (data) return data;
+      const { data: created, error: createError } = await supabase
+        .from("profiles")
+        .insert({ id: user!.id })
+        .select("*")
+        .single();
+      if (createError) throw createError;
+      return created;
     },
   });
   const requests = useQuery({ ...requestsOptions(user?.id ?? ""), enabled: Boolean(user) });
@@ -37,12 +44,6 @@ export function AccountPanel() {
     },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["profile"] });
-    },
-  });
-  const password = useMutation({
-    mutationFn: async (value: string) => {
-      const { error } = await supabase.auth.updateUser({ password: value });
-      if (error) throw error;
     },
   });
   async function signOut() {
@@ -128,55 +129,10 @@ export function AccountPanel() {
             Sair da conta
           </Button>
         </section>
-        <details className="card-asymmetric border bg-card p-5">
-          <summary className="cursor-pointer font-medium">Alterar senha</summary>
-          <form
-            className="mt-4 space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              const value = String(f.get("password"));
-              const confirm = String(f.get("confirm_password"));
-              setError("");
-              if (value !== confirm) {
-                setError("As senhas não coincidem.");
-                return;
-              }
-              if (!passwordSchema.safeParse(value).success) {
-                setError("Use pelo menos 8 caracteres.");
-                return;
-              }
-              password.mutate(value);
-            }}
-          >
-            <p className="text-xs text-muted-foreground">A alteração exige uma sessão ativa.</p>
-            <Label htmlFor="account-password">Nova senha</Label>
-            <Input
-              id="account-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-            <Label htmlFor="confirm-account-password">Confirmar nova senha</Label>
-            <Input
-              id="confirm-account-password"
-              name="confirm_password"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-            {(error || password.error) && (
-              <p role="alert">
-                {error || "Não foi possível alterar a senha. Entre novamente e tente outra vez."}
-              </p>
-            )}
-            {password.isSuccess && <p role="status">Senha alterada.</p>}
-            <Button disabled={password.isPending}>Alterar senha</Button>
-          </form>
-        </details>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Para trocar uma senha esquecida, use a opção “Recuperar senha” na tela de acesso.
+        </p>
+details>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Identidades não são vinculadas por este site apenas por e-mail coincidente. Use sempre o
           método associado à sua conta.

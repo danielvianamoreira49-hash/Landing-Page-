@@ -1,77 +1,81 @@
 # FestDecor — estado da migração para Neon Free
 
-Atualizado em 25/12/2026. O site originalmente publicado permanece intacto.
+Atualizado em 25/12/2026. A branch de trabalho do repositório é `festdecor-transfer`; a PR #1 continua em rascunho, sem merge.
 
-## Infraestrutura provisionada
+## Infraestrutura Neon provisionada
 
-**Neon Free**
-
-- Projeto `FestDecor`, PostgreSQL 18, AWS us-east-1.
+- Projeto Free `FestDecor`, PostgreSQL 18, região AWS us-east-1.
 - Branch isolada `festdecor-preview`; a branch padrão `production` não foi alterada.
-- Neon Managed Better Auth ativo, com e-mail/senha e Magic Link.
-- Neon Data API ativa com Neon Auth.
-- Origens confiáveis de localhost e Netlify adicionadas.
-- Bucket público `product-images` e bucket privado preexistente `uploads` mantido.
-- Função Neon `festdecorimages` implantada para gerar URLs assinadas de upload/exclusão. A validação do fluxo browser-to-storage ainda depende do deploy preview e teste HTTP.
+- Neon Managed Better Auth ativo com e-mail/senha e Magic Link.
+- Data API ativa com Neon Auth.
+- Domínios confiáveis configurados para o domínio do site, branch preview, Deploy Preview #1 e localhost.
+- Bucket público `product-images`; bucket privado preexistente `uploads` preservado.
+- Função Neon `festdecorimages` com deployment #4 concluído e variável de configuração `NEON_DATA_API_URL`.
 
-**Esquema da aplicação**
+## Esquema da aplicação
 
-- Tabelas `user_roles`, `profiles`, `products`, `services`, `date_blocks`, `booking_requests` e `booking_status_history` criadas na branch de prévia.
-- RLS habilitada nas sete tabelas.
-- Funções, triggers, índices e constraint de exclusão de horários confirmados criados.
-- SQL reproduzível versionado em `database/neon/0001_festdecor_schema.sql`.
-- Nenhuma conta, produto, serviço ou reserva foi migrado ou criado por seed.
-- Nenhuma role admin foi concedida.
+Tabelas criadas na branch de prévia: `user_roles`, `profiles`, `products`, `services`, `date_blocks`, `booking_requests` e `booking_status_history`. Todas têm RLS habilitada. Políticas de cliente/admin, índices, funções, triggers e constraint para impedir sobreposição de reservas confirmadas foram criados.
 
-**Netlify Free**
+SQL reproduzível: `database/neon/0001_festdecor_schema.sql`.
 
-- Projeto separado `festdecor-vianas` criado.
-- SSO de equipe aplicado somente a previews.
-- `netlify.toml` e adapter TanStack Start adicionados ao repositório.
-- O repositório GitHub ainda não está vinculado ao projeto; nenhum deploy foi iniciado.
-- A gravação de variáveis pelo conector retornou HTTP 403, então os endpoints públicos são definidos em `netlify.toml`. Nenhuma credencial privada está no arquivo.
+Concessão do primeiro administrador: `database/neon/0002_grant_initial_admin_TEMPLATE.sql`. É somente um modelo; só deve ser executado após a responsável criar e verificar a própria conta e depois de substituir o placeholder pelo e-mail correto.
+
+Na última verificação, a branch de prévia tinha 0 papéis admin, 0 produtos, 0 serviços e 0 reservas. Nenhum usuário ou dado da origem foi migrado.
 
 ## Código migrado
 
-- Cliente `@neon/neon-js/supabase` para autenticação compatível e consultas PostgREST.
-- Auth Managed Better Auth para e-mail/senha, link mágico e recuperação via OTP de e-mail.
-- SMS/telefone removido do fluxo de login.
-- Google compartilhado permanece apenas como configuração de teste; produção precisa de credencial OAuth própria.
-- A recuperação de senha usa `forgetPassword.emailOtp`, `emailOtp.checkVerificationOtp` e `emailOtp.resetPassword`.
-- O perfil do cliente pode ser criado pelo próprio cliente sob RLS.
-- Upload e exclusão de fotos usam a função Neon server-side e URLs assinadas.
-- O primeiro cadastro não é administrador. A rota admin aceita login apenas e a role deve ser atribuída manualmente à conta da responsável, após validação.
+- Cliente `@neon/neon-js/supabase` para compatibilidade de Auth e consultas PostgREST.
+- Neon Managed Better Auth para e-mail/senha, Magic Link e recuperação por código de e-mail.
+- SMS removido do fluxo do site porque não é necessário para esta migração e exigiria configuração de webhook/provedor.
+- Cliente de autenticação direto usa cookies com `credentials: include` para sessões entre Netlify e Neon.
+- O JWT para chamadas externas é lido de `getSession().data.session.token`.
+- Perfil do cliente criado sob RLS quando necessário.
+- Upload/exclusão de fotos usa função Neon server-side e URL assinada; a credencial S3 não vai para o browser.
+- A edição e exclusão de produto preservam a integridade da imagem se a gravação no banco falhar.
+- A rota administrativa apenas permite login; o papel admin é concedido manualmente e nunca ao primeiro visitante.
+- Arquivos de integração Supabase não utilizados foram removidos.
 
-## Validação
+## Autenticação: estado da prévia
 
-- CI #202: Prettier, ESLint, testes e build de produção passaram.
-- A autenticação ainda precisa de teste de ponta a ponta com uma conta real.
-- Upload e exclusão de fotos ainda precisam de teste HTTP em um preview Netlify.
-- O projeto Netlify ainda não tem repositório vinculado nem deploy.
-- Não há verificação visual/funcional em navegador de produção.
-- Não foi feita migração de dados antigos.
+- E-mail/senha habilitado; cadastro público permitido.
+- Magic Link habilitado, validade 10 minutos.
+- Google usa credencial compartilhada Neon, somente para desenvolvimento/pré-produção.
+- SMTP compartilhado Neon permanece para testes, não para produção.
+- Verificação obrigatória de e-mail está desativada na branch preview; precisa ser habilitada e testada com SMTP próprio antes do lançamento.
 
-## Próximos passos obrigatórios
+## Netlify
 
-1. Vincular o projeto Netlify `festdecor-vianas` ao repositório GitHub. Manter `main` como produção e usar o PR/branch `festdecor-transfer` para prévia.
-2. Confirmar a URL de Deploy Preview e validar CORS da função Neon no navegador.
-3. Testar cadastro, login, magic link, recuperação por OTP e sessão persistente.
-4. A responsável da FestDecor deve criar sua conta. Após validar o e-mail/ID com ela, conceder manualmente a role admin.
-5. Cadastrar serviços/kits e produtos reais da FestDecor; não inventar dados de catálogo.
-6. Testar upload e exclusão de imagem, isolamento entre duas contas, pedido de orçamento, bloqueios e conflito de horários.
-7. Configurar SMTP próprio, OAuth próprio e verificação de e-mail para produção.
-8. Só após testes e aprovação da responsável decidir se substitui a produção.
+- Projeto separado Netlify Free `festdecor-vianas` criado.
+- SSO da equipe aplicado somente a contextos não-prod.
+- Adapter oficial TanStack Start para Netlify adicionado ao Vite.
+- `netlify.toml` define o build, diretório publicado e endpoints públicos Neon.
+- O repositório GitHub ainda não está vinculado ao projeto Netlify; não há deploys.
+- A integração Netlify não oferece operação de conexão Git; o vínculo precisa ser feito no painel.
+- A produção permanece separada e não foi publicada.
+
+## Pendências antes de produção
+
+1. Vincular o Netlify `festdecor-vianas` ao repositório `danielvianamoreira49-hash/Landing-Page-`. Manter `main` como produção e usar a branch/PR `festdecor-transfer` apenas para preview.
+2. Gerar Deploy Preview e testar navegação, sessão, CORS e todas as rotas.
+3. Testar cadastro, login, Magic Link e recuperação por OTP com uma conta de teste real.
+4. A responsável deve criar e verificar sua conta; depois conceder `admin` manualmente com o modelo SQL.
+5. Cadastrar ou importar os produtos, kits e serviços reais. Nenhum dado foi inventado ou semeado.
+6. Testar upload e exclusão de foto, duas contas diferentes, solicitações, bloqueios de data e conflito de horários.
+7. Configurar SMTP próprio, Google OAuth próprio e verificação de e-mail.
+8. Somente após aprovação decidir sobre merge e migração de domínio/produção.
 
 ## Limites e proteção
 
-O projeto permanece no plano Neon Free e o site no time Netlify Free. Não foram contratados upgrades ou add-ons pagos. Não modificar a branch Neon `production`, o domínio público existente, o site `jf-transfer-executivo` ou os demais projetos Supabase durante esta etapa.
+Plano permanece Neon Free e Netlify Free; nenhum upgrade/add-on foi contratado. Não alterar a branch Neon `production`, o site existente, o projeto Netlify `jf-transfer-executivo` ou os outros projetos Supabase.
 
 ## Referências oficiais
 
-- [Migrar Supabase para Neon](https://neon.com/docs/auth/migrate/from-supabase)
-- [Neon Managed Auth e Data API SDK](https://neon.com/docs/reference/javascript-sdk)
-- [Email OTP e redefinição de senha](https://neon.com/docs/auth/guides/plugins/email-otp)
+- [Migração Supabase → Neon](https://neon.com/docs/auth/migrate/from-supabase)
+- [SDK Neon Auth e Data API](https://neon.com/docs/reference/javascript-sdk)
+- [JWT Managed Better Auth](https://neon.com/docs/auth/guides/plugins/jwt)
+- [Email OTP](https://neon.com/docs/auth/guides/plugins/email-otp)
+- [Magic Link](https://neon.com/docs/auth/guides/plugins/magic-link)
 - [Data API e RLS](https://neon.com/docs/data-api/get-started)
-- [Checklist de produção Auth](https://neon.com/docs/auth/production-checklist)
-- [Neon Object Storage](https://neon.com/docs/storage/overview)
-- [Planos e cotas](https://neon.com/docs/introduction/plans)
+- [Neon Object Storage](https://neon.com/docs/storage/authentication)
+- [Neon Functions](https://neon.com/docs/compute/functions/overview)
+- [Netlify TanStack Start](https://docs.netlify.com/frameworks/tanstack-start/)

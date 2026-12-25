@@ -71,6 +71,6 @@ Não versione `.env.local`.
 
 ## Validação
 
-- CI #202: formatação, lint, testes e build passaram.
-- A validação HTTP da autenticação, fluxo de upload e deploy preview Netlify ainda não foi realizada.
+- CI #241: Prettier, ESLint, testes unitários e build de produção passaram (run `51694982920`).
+- A validação ponta a ponta da autenticação, do fluxo de upload e do Deploy Preview Netlify ainda não foi realizada.
 - O site originalmente publicado e os demais projetos Supabase permanecem intocados.

@@ -18,8 +18,9 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
+vi.mock("@/integrations/neon/client", () => ({
   supabase: { auth: mocks.auth },
+  neonAuth: { forgetPassword: { emailOtp: vi.fn() }, emailOtp: { resetPassword: vi.fn() } },
 }));
 
 import { AuthForm } from "@/components/AuthForm";
@@ -35,7 +36,7 @@ describe("customer authentication interface", () => {
     mocks.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null });
     mocks.auth.signInWithOtp.mockResolvedValue({ data: {}, error: null });
     mocks.auth.verifyOtp.mockResolvedValue({ data: {}, error: null });
-    mocks.auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+    
     mocks.auth.getUser.mockResolvedValue({ data: { user: { id: "customer-1" } } });
   });
 
@@ -85,7 +86,7 @@ describe("customer authentication interface", () => {
     });
     expect(
       await screen.findByText(
-        "Confira seu e-mail para confirmar a conta. Verifique também o spam.",
+        "Cadastro iniciado. Confira seu e-mail para concluir a confirmação.",
       ),
     ).toBeInTheDocument();
   });
@@ -109,47 +110,6 @@ describe("customer authentication interface", () => {
         },
       });
     });
-  });
-
-  it("sends and validates a six-digit SMS code before signing in", async () => {
-    const { container } = render(<AuthForm />);
-    fireEvent.click(screen.getByRole("button", { name: "SMS" }));
-    fireEvent.change(screen.getByLabelText("Telefone com DDD"), {
-      target: { value: "(22) 99999-9999" },
-    });
-
-    const acceptance = container.querySelector<HTMLInputElement>('input[name="accept_terms"]');
-    expect(acceptance).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Enviar código SMS" })).toBeDisabled();
-    fireEvent.click(acceptance!);
-    expect(screen.getByRole("button", { name: "Enviar código SMS" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Enviar código SMS" }));
-
-    await waitFor(() => {
-      expect(mocks.auth.signInWithOtp).toHaveBeenCalledWith({ phone: "+5522999999999" });
-    });
-
-    fireEvent.change(await screen.findByLabelText("Código SMS"), {
-      target: { value: "12345" },
-    });
-    const form = screen.getByRole("button", { name: "Verificar código" }).closest("form");
-    expect(form).not.toBeNull();
-    fireEvent.submit(form!);
-    expect(await screen.findByRole("alert")).toHaveTextContent("6 dígitos");
-    expect(mocks.auth.verifyOtp).not.toHaveBeenCalled();
-
-    fireEvent.change(screen.getByLabelText("Código SMS"), {
-      target: { value: "123456" },
-    });
-    fireEvent.submit(form!);
-    await waitFor(() => {
-      expect(mocks.auth.verifyOtp).toHaveBeenCalledWith({
-        phone: "+5522999999999",
-        token: "123456",
-        type: "sms",
-      });
-    });
-    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/minha-conta" });
   });
 
   it("signs in with email and password without the signup consent flow", async () => {

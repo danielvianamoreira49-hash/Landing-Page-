@@ -12,7 +12,7 @@
 - [x] Criar SQL reproduzível em `database/neon/0001_festdecor_schema.sql`.
 - [x] Criar bucket `product-images` e função Neon de assinatura de uploads/exclusões.
 - [x] Integrar o adapter TanStack Start da Netlify e adicionar `netlify.toml`.
-- [x] CI #241 passou: Prettier, ESLint, testes unitários e build de produção (run `51694982920`).
+- [x] CI #249 passou: Prettier, ESLint, testes unitários e build de produção (run `51695246827`).
 - [ ] Testar auth ponta a ponta com uma conta real.
 - [ ] Testar upload/exclusão de imagens por HTTP no Deploy Preview.
 - [ ] Criar conta da responsável e atribuir role `admin` manualmente após validação.

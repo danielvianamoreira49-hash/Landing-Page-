@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/neon/client";
+import type { Tables } from "@/integrations/neon/types";
 import { displayDate } from "@/lib/bookings";
 import { brazilToday, formatBrazilDateTime, statusLabels } from "@/lib/customer";
 import { Button } from "./ui/button";

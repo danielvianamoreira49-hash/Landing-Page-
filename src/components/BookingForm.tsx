@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/neon/client";
+import type { Tables } from "@/integrations/neon/types";
 import { useCustomer } from "./CustomerSession";
 import { bookingError, overlapsOccupiedTime, requestSchema, brazilToday } from "@/lib/customer";
 import { Button } from "./ui/button";

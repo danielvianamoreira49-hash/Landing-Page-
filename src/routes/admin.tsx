@@ -111,7 +111,11 @@ function AdminPage() {
       const { error } = await supabase.from("products").delete().eq("id", deletingProduct.id);
       if (error) throw new Error(error.message);
       if (deletingProduct.image_path) {
-        await deleteProductImage(deletingProduct.image_path);
+        try {
+          await deleteProductImage(deletingProduct.image_path);
+        } catch (cleanupError) {
+          console.warn("[FestDecor] Could not remove the deleted product image:", cleanupError);
+        }
       }
       if (editing?.id === deletingProduct.id) setEditing(null);
       toast.success("Produto excluído.");

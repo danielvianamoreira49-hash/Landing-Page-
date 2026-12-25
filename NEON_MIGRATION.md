@@ -55,7 +55,7 @@ Na última verificação, a branch de prévia tinha 0 papéis admin, 0 produtos,
 
 ## Validação de código
 
-O CI #241 (`51694982920`) passou em Prettier, ESLint, testes unitários e build de produção. Isso valida compilação e testes automatizados, mas não substitui o teste ponta a ponta no navegador.
+O CI #249 (`51695246827`) passou em Prettier, ESLint, testes unitários e build de produção. Isso valida compilação e testes automatizados, mas não substitui o teste ponta a ponta no navegador.
 
 ## Pendências antes de produção
 

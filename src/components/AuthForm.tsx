@@ -67,9 +67,9 @@ export function AuthForm({
         setCooldown(60);
       } else if (mode === "magic") {
         if (cooldown) return;
-        const { error: authFailure } = await supabase.auth.signInWithOtp({
+        const { error: authFailure } = await neonAuth.signIn.magicLink({
           email: email.trim(),
-          options: { emailRedirectTo: callback, shouldCreateUser: false },
+          callbackURL: callback,
         });
         if (authFailure) throw authFailure;
         setCooldown(60);

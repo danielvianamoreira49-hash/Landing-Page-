@@ -1,5 +1,6 @@
 import { createClient } from "@neon/neon-js/supabase";
 import { createAuthClient } from "@neon/neon-js/auth";
+import { BetterAuthReactAdapter } from "@neon/neon-js/auth/react/adapters";
 import type { Database } from "./types";
 
 export const NEON_DATABASE_URL =
@@ -16,4 +17,8 @@ export const supabase = createClient<Database>(NEON_DATABASE_URL);
 
 // Direct Better Auth client is used only for Neon features that do not have a Supabase
 // compatibility equivalent, such as email OTP password recovery and short-lived JWTs.
-export const neonAuth = createAuthClient(NEON_AUTH_URL);
+export const neonAuth = createAuthClient(NEON_AUTH_URL, {
+  adapter: BetterAuthReactAdapter({
+    fetchOptions: { credentials: "include" },
+  }),
+});
